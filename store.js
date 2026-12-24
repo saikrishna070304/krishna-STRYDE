@@ -264,6 +264,7 @@ document.addEventListener('submit',async e=>{
  try{
   if(form.classList.contains('ship')){
     await call('ship',{...data,tracking:data.tracking||'',id:form.dataset.id});
+    await refreshUser();
     await adminView('fulfill');
   }else if(form.id==='edit-product'){
     const id=form.dataset.id;

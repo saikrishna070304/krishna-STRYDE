@@ -23,7 +23,7 @@ export function database(file=':memory:') {
  };
 }
 if(import.meta.main){
- const env={DB:database('local.sqlite')};
+ const env={DB:database(process.env.EPHEMERAL==='1'?':memory:':'local.sqlite')};
  const port=Number(process.env.PORT)||4173;
  const origin='http://127.0.0.1:'+port;
  await worker.fetch(new Request(origin+"/api/catalog"),env);
