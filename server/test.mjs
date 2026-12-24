@@ -1,0 +1,69 @@
+// Integration checks against an ephemeral database. No HTTP traffic leaves this process.
+import assert from 'node:assert/strict';
+import {createHash,createHmac} from 'node:crypto';
+import {database} from './local.mjs';
+import worker from './dist/server/index.js';
+const env={DB:database(),OWNER_DIGEST:createHash('sha256').update('local-test').digest('hex')};
+const origin='https://example.test';
+async function api(route,uid,data,status=200){
+ const headers={origin,'Content-Type':'application/json'};
+ if(uid)headers['oai-authenticated-user-id']=uid;
+ const response=await worker.fetch(new Request(origin+'/api/'+route,{headers,method:data?'POST':'GET',body:data?JSON.stringify(data):undefined}),env);
+ const json=await response.json();
+ assert.equal(response.status,status,route+': '+json.error);
+ return json;
+}
+const catalog=(await api('catalog')).products;
+assert.equal(catalog.length,50);
+await api('admin',null,null,401);
+await api('admin','customer',null,403);
+await api('claim','owner',{code:'local-test'});
+await api('claim','customer',{code:'local-test'},403);
+await api('profile','customer',{name:'Runner',address:'',interest:'Running'});
+assert.equal((await api('me','customer')).user.name,'Runner');
+const p=catalog[0], line={id:p.id,price:p.price,size:'9',qty:2};
+const order={key:'once',name:'Runner',express:true,items:[line],mode:'demo'};
+const receipt=await api('order','customer',order);
+assert.equal((await api('order','customer',order)).id,receipt.id);
+const history=(await api('me','customer')).orders;
+assert.equal(history.length,1);
+assert.equal(history[0].total,2*p.price+1200);
+assert.equal((await api('me','other')).orders.length,0);
+await api('order','customer',{...order,key:'wrong',items:[{...line,price:1}]},409);
+await api('order','customer',{...order,key:'too-many',items:[{...line,qty:25},line]},409);
+await api('ship','owner',{id:receipt.id,status:'Packing',tracking:''});
+await api('ship','owner',{id:receipt.id,status:'Shipped',tracking:'Carrier 100'});
+assert.equal((await api('me','customer')).orders[0].tracking,'Carrier 100');
+await api('product','owner',{...p,stock:22});
+await api('product','owner',{...p,stock:21},409);
+assert.equal((await api('catalog')).products[0].stock,22);
+// Simulate the Stripe REST service and a signed webhook, using fixtures only.
+env.STRIPE_SECRET_KEY='sk_test_mock';env.STRIPE_WEBHOOK_SECRET='mock';
+let session;
+globalThis.fetch=async (url,init)=>{
+ assert(url.startsWith('https://api.stripe.com/v1/checkout/sessions'));
+ if(url.endsWith('/expire'))session.status='expired';
+ else if(init.method==='POST'){
+  const data=init.body;
+  session={client_reference_id:data.get('client_reference_id'),id:'cs_test_mock',currency:'usd',payment_status:'unpaid',status:'open',livemode:false,
+    amount_total:Number(data.get('line_items[0][price_data][unit_amount]')),url:'https://checkout.stripe.com/test'};
+ }
+ return Response.json(session);
+};
+const checkout={...order,address:'Test address',mode:'test',key:'reserve'};
+const charge=await api('order','customer',checkout);
+assert.equal((await api('catalog')).products[0].stock,20);
+await api('cancel','customer',{id:charge.id});
+assert.equal((await api('catalog')).products[0].stock,22);
+const purchase=await api('order','customer',{...checkout,key:'pay'});
+session.payment_status='paid';session.status='complete';
+const raw=JSON.stringify({type:'checkout.session.completed',data:{object:session}});
+const time=Math.floor(Date.now()/1000);
+const sig=createHmac('sha256','mock').update(time+'.'+raw).digest('hex');
+for(let i=0;i<2;i++){
+ const res=await worker.fetch(new Request(origin+'/api/stripe',{method:'POST',body:raw,headers:{'stripe-signature':'t='+time+',v1='+sig}}),env);
+ assert.equal(res.status,200);
+}
+assert.equal((await api('me','customer')).orders.find(o=>o.id===purchase.id).payment,'Test');
+assert.equal((await api('catalog')).products[0].stock,20);
+console.log('Passed: profiles, accounts, roles, catalog, totals, idempotency, history, fulfillment, stock, Stripe fixtures and webhook replay.');
