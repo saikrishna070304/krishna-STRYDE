@@ -62,13 +62,16 @@ function route() {
   panel.close();
   const [,section,category] = location.hash.match(/^#(shop)(?:\/(\w+))?$/) || [];
   department = departments.includes(category) ? category : '';
+  const service=['#login','#returns','#payments','#refunds'].includes(location.hash);
+  $('#service').hidden=!service;
   const shopping = section === 'shop';
-  $$('.hero,#trending,#categories,#picks').forEach(el=>el.hidden=shopping);
+  $$('.hero,#trending,#categories,#picks').forEach(el=>el.hidden=shopping||service);
   shop.hidden = !shopping;
   $$('nav a').forEach(a=>{
     if (shopping && a.hash === location.hash) a.setAttribute('aria-current','page');
     else a.removeAttribute('aria-current');
   });
+  if(service){renderService(location.hash.slice(1));window.scrollTo(0,0);return}
   if (shopping) {
     document.title = (department || 'Shop All') + ' | SHOOOZ';
     shop.innerHTML = catalogView(department);
@@ -84,14 +87,17 @@ function filterCatalog() {
   const selected = $('#size-filter').value;
   const price = $('#price').value;
   const sort = $('#sort').value;
+  const colour=$('#colour').value.toLowerCase();
   const filtered = products.filter(p=>(!department || p.department===department)
     && (!selected || p.sizes.includes(selected))
-    && (!price || (p.price<10000 ? 'low' : p.price<15000 ? 'mid' : 'high')===price));
+    && (!colour || p.color.toLowerCase().replace('gray','grey').includes(colour))
+    && (!price || (p.price<400000 ? 'low' : p.price<800000 ? 'mid' : 'high')===price));
   if (sort === 'low') filtered.sort((a,b)=>a.price-b.price);
   if (sort === 'high') filtered.sort((a,b)=>b.price-a.price);
   if (sort === 'new') filtered.sort((a,b)=>Number(b.badge==='New')-Number(a.badge==='New'));
-  $('.result-count').textContent = `${filtered.length} ${filtered.length===1?'item':'items'}`;
-  $('.grid',shop).innerHTML = filtered.map(card).join('') ||
+  const unique=[...new Map(filtered.slice().reverse().map(p=>[p.name,p])).values()].reverse();
+  $('.result-count').textContent = `${unique.length} styles · ${filtered.length} variants`;
+  $('.grid',shop).innerHTML = unique.map(card).join('') ||
     '<div class="empty"><p>No products match these filters.</p><button class="link" data-action="reset">Clear filters</button></div>';
   updateIndicators();
 }
@@ -121,7 +127,7 @@ function showFavorites() {
 function showSearch(restore = false) {
   if (!restore) query = '';
   openPanel('search',panelTitle('Search') +
-    `<label class="search-box">${icon('search')}<input type="search" aria-label="Search products" placeholder="Search shoes, apparel, colors…" autocomplete="off"></label>
+    `<label class="search-box">${icon('search')}<input type="search" aria-label="Search products" placeholder="Search shoes, apparel, colours…" autocomplete="off"></label>
     <div class="rows"><h3 role="status"></h3><div class="results"></div></div>`,'input');
   $('input',panel).value = query;
   searchResults();
@@ -184,6 +190,7 @@ const actions = {
 document.addEventListener('click',event=>{
   const button = event.target.closest('button,a');
   if (!button) return;
+  if(button.matches('a[href^="#"]') && panel.open)panel.close();
   if (button.tagName==='A') {
     if (panel.open) panel.close();
     if (button.hash && button.hash === location.hash) route();
@@ -191,6 +198,15 @@ document.addEventListener('click',event=>{
   }
   const data = button.dataset;
   if (data.action) actions[data.action]?.();
+  if(data.swatch){
+    const box=button.closest('.card');
+    const replacement=document.createElement('template');
+    replacement.innerHTML=card(byId(data.swatch));
+    const next=replacement.content.firstElementChild;
+    box.replaceWith(next);
+    $('[data-swatch][aria-pressed=true]',next)?.focus({preventScroll:true});
+    updateIndicators();return;
+  }
   if (data.product) { rememberProduct(data.product); showProduct(data.product); }
   if (data.guide) {
     $('.guide').outerHTML = sizeGuide(data.guide==='apparel');

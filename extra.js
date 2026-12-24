@@ -18,3 +18,29 @@ style('Stride 5″ Shorts','Apparel',3999,'Elastic-waist running shorts with a l
 style('Track Jacket','Apparel',7499,'A zipped training layer with a stand collar and comfortable ribbed cuffs.',{active3:'Navy'});
 style('Rest Day Hoodie','Apparel',6499,'A soft hooded sweatshirt with a roomy kangaroo pocket and drawstring hood.',{active4:'Cream'},'New');
 style('Studio Joggers','Apparel',5499,'Tapered pants with zip pockets for the gym and relaxed weekends.',{active5:'Black'});
+
+// Indian launch prices in paise. The original 50 prices were USD cents.
+for(const p of products)p.price*=85;
+const tones=['Scarlet Red','Ocean Blue','Pine Green','Sunset Orange','Orchid Purple','Carbon Grey'];
+const range=[
+ ['Aero Shift','Glide Evo','Tempo Flow','Road Surge','Knit Flex','Cloud Step','Mile Drift','Arc Lift','Trail Crest','Summit Grip','Ridge Pro','Alpine Pace'],
+ ['District Low','Retro Volt','Metro Court','Classic Lane','Block High','Pivot Air','Skyline Mid','Uptown High','Wave Runner','Loop Street','Pulse Max','Flux Urban'],
+ ['Court Strike','Baseline Pro','Volley Edge','Match Point','Pitch Rush','Strike Elite','Field Control','Sprint Stud','Core Lift','Squad Trainer','Circuit Flex','Power Base'],
+ ['Relay Tee','Sprint Singlet','Core Long Sleeve','Tempo Vest','Storm Shell','Club Quarter Zip','Transit Hoodie','Arena Track Jacket','Split Run Shorts','Hoop Shorts','Track Pants','Warmup Joggers']
+];
+const fit=[
+ ['Road racer with a curved sole and light mesh for fast sessions.','Knit daily trainer with a soft collar and deep cushioning.','Trail shoe with a reinforced toe and grippy lugs for uneven ground.'],
+ ['Low-profile street sneaker with panelled uppers and a rubber sole.','A padded high collar and layered panels echo classic basketball shoes.','Sculpted street trainer with pull tabs and an oversized midsole.'],
+ ['Court shoe with a broad base and side support for quick changes of direction.','Studded football boot for firm natural grass pitches.','Stable cross-trainer for gym circuits and strength work.'],
+ ['Raglan sleeves and a light crew neck for daily training.','Open arms and a scoop neck for race day.','A close-fitting training layer with long sleeves.','A light sleeveless shell with a full zip.','A hooded jacket with elastic cuffs for windy runs.','High collar and adjustable zip for cool mornings.','A soft pullover with a roomy hood.','A colour-blocked zip jacket with ribbed trim.','Split hems and a stretch waist for easy strides.','Longer, loose-cut shorts with contrast side panels.','Straight legs with contrast side stripes.','Tapered joggers with a soft ankle cuff.']
+];
+range.forEach((names,d)=>names.forEach((name,n)=>{
+ const prices=d===3?[1299,999,1599,1899,2799,2199,2499,2999,999,1499,1799,1999]:[3999,4899,5299,6499,3799,4299,5699,5999,4999,5499,6799,7299];
+ for(let j=0;j<tones.length;j++){
+  const tone=(j+n+d)%tones.length;
+  const id=`sz-${d}-${n}-${tone}`;
+  products.push({id,brand:'SHOOOZ',name,department:departments[d],price:100*prices[n],color:tones[tone],
+    description:fit[d][d===3?n:Math.floor(n/4)],badge:n%4===0?'New':'',apparel:d===3,
+    sizes:d===3?clothingSizes:shoeSizes,art:`line${d}-${n}`,tone});
+ }
+}));

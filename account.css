@@ -1,0 +1,75 @@
+/* The six catalogue finishes use the same photographic base for a given design. */
+img[src$="#tone1"]{filter:hue-rotate(220deg) saturate(1.25)}
+img[src$="#tone2"]{filter:hue-rotate(142deg) saturate(.88)}
+img[src$="#tone3"]{filter:hue-rotate(38deg) saturate(1.6) brightness(1.16)}
+img[src$="#tone4"]{filter:hue-rotate(287deg)}
+img[src$="#tone5"]{filter:grayscale(1)}
+.variants,.choices{display:flex;flex-wrap:wrap;gap:6px}
+.choices{margin-top:12px}
+.choices button{width:41px;height:36px;padding:2px;border-radius:4px;display:grid;place-items:center;border:1px solid var(--rule)}
+.choices button[aria-pressed=true],.choices button:hover{border-color:#111}
+.choices img{max-height:30px}
+.variants button{width:54px}
+#shop .grid{row-gap:44px}
+.caption{flex-wrap:wrap}
+.filters label{min-width:0}
+.filters select{min-width:0}
+.access{display:grid;grid-template-columns:1.2fr 1fr;min-height:clamp(520px,70vh,810px);background:#f5f5f5}
+.access-image{background:url(assets/city.webp) 81% center/cover}
+.access-copy{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:60px 7vw}
+.access-copy h1,.service-page h1{font-size:clamp(40px,4vw,72px);font-weight:740;letter-spacing:-.055em}
+.access-copy h1{margin:25px 0 4px}
+.access-copy p,.service-page>p,.record p,.return-info p{color:#505050;line-height:1.6;margin:16px 0;font-size:16px}
+.access-copy .pill{margin:18px 0 8px}
+.access-copy .link{margin-top:22px}
+.service-page{max-width:990px;margin:auto;padding:42px var(--pad);min-height:65vh;box-sizing:content-box}
+.service-page .crumb{color:var(--muted)}
+.tabs{display:flex;gap:36px;border-bottom:1px solid var(--rule);margin:22px 0 36px}
+.tabs a{padding:14px 0;border-bottom:3px solid transparent;color:#606060;font-weight:550}
+.tabs a[aria-current]{color:#111;border-color:var(--accent)}
+.service-head,.record header{display:flex;align-items:center;gap:20px}
+.service-head{justify-content:space-between}
+.service-page>p{max-width:620px;margin-bottom:36px}
+.signed-out{padding:50px 16px;background:var(--light);text-align:center}
+.signed-out svg{margin:auto}
+.signed-out h2{margin:18px 0 24px;font-size:26px}
+.record{border:1px solid var(--rule);border-radius:12px;padding:24px;margin:18px 0}
+.record header{padding-bottom:18px}
+.r-name{flex:1}
+.record small{font-size:14px}
+.record summary{padding:16px 0 0;cursor:pointer;border-top:1px solid var(--rule);font-weight:550}
+.record .link{display:inline-block;margin-top:16px}
+.return-info{margin-top:14px;padding:14px;background:var(--light);border-left:3px solid var(--accent);overflow-wrap:anywhere}
+.return-info p,.record p{white-space:pre-line;overflow-wrap:anywhere;font-size:14px;margin:8px 0 0}
+.return-form{margin-top:18px}
+.record .pill{align-self:start}
+@media(max-width:940px){
+ .filters{display:grid;grid-template-columns:1fr 1fr}
+ .filters label:last-child{grid-column:auto;margin:0}
+ .filters select{flex:1}
+ .choices{gap:4px}
+ .choices button{width:34px;height:32px}
+ .choices img{max-height:26px}
+}
+@media(max-width:720px){
+ .access{grid-template-columns:1fr}
+ .access-image{height:61vw;background-position:86% center}
+ .access-copy{padding:36px var(--pad) 44px}
+ .tabs{gap:18px;font-size:14px}
+ .service-page{padding-top:24px}
+ .record{padding:15px}
+ .record header{gap:12px;flex-wrap:wrap}
+ .record .thumb{width:64px}
+ .record header>b{width:100%}
+ .filters label{display:flex;flex-direction:column;align-items:start;padding:8px 5px 0 10px;font-size:13px;gap:0}
+ .filters select{width:100%;padding:6px 20px 10px 0}
+ .filters svg{right:5px;bottom:6px}
+ .result-count{font-size:13px;text-align:right;max-width:40%}
+ .choices button{width:calc((100% - 10px)/3);max-width:43px}
+ .choices button img{max-width:100%}
+ #shop .grid{row-gap:24px}
+}
+@media print{
+ #header,#contact,#service .record:not(.printing),#service .link,.tabs,.crumb,.service-head,.service-page>p,#status{display:none!important}
+ .service-page{font-size:0}.record{font-size:16px}
+}

@@ -14,7 +14,7 @@ async function api(route,uid,data,status=200){
  return json;
 }
 const catalog=(await api('catalog')).products;
-assert.equal(catalog.length,50);
+assert.equal(catalog.length,338);
 await api('admin',null,null,401);
 await api('admin','customer',null,403);
 await api('claim','owner',{code:'local-test'});
@@ -22,12 +22,12 @@ await api('claim','customer',{code:'local-test'},403);
 await api('profile','customer',{name:'Runner',address:'',interest:'Running'});
 assert.equal((await api('me','customer')).user.name,'Runner');
 const p=catalog[0], line={id:p.id,price:p.price,size:'9',qty:2};
-const order={key:'once',name:'Runner',express:true,items:[line],mode:'demo'};
+const order={currency:'inr',key:'once',name:'Runner',express:true,items:[line],mode:'demo'};
 const receipt=await api('order','customer',order);
 assert.equal((await api('order','customer',order)).id,receipt.id);
 const history=(await api('me','customer')).orders;
 assert.equal(history.length,1);
-assert.equal(history[0].total,2*p.price+1200);
+assert.equal(history[0].total,2*p.price+14900);
 assert.equal((await api('me','other')).orders.length,0);
 await api('order','customer',{...order,key:'wrong',items:[{...line,price:1}]},409);
 await api('order','customer',{...order,key:'too-many',items:[{...line,qty:25},line]},409);
@@ -45,7 +45,7 @@ globalThis.fetch=async (url,init)=>{
  if(url.endsWith('/expire'))session.status='expired';
  else if(init.method==='POST'){
   const data=init.body;
-  session={client_reference_id:data.get('client_reference_id'),id:'cs_test_mock',currency:'usd',payment_status:'unpaid',status:'open',livemode:false,
+  session={client_reference_id:data.get('client_reference_id'),id:'cs_test_mock',currency:'inr',payment_status:'unpaid',status:'open',livemode:false,
     amount_total:Number(data.get('line_items[0][price_data][unit_amount]')),url:'https://checkout.stripe.com/test'};
  }
  return Response.json(session);
@@ -67,3 +67,45 @@ for(let i=0;i<2;i++){
 assert.equal((await api('me','customer')).orders.find(o=>o.id===purchase.id).payment,'Test');
 assert.equal((await api('catalog')).products[0].stock,20);
 console.log('Passed: profiles, accounts, roles, catalog, totals, idempotency, history, fulfillment, stock, Stripe fixtures and webhook replay.');
+
+await api('return','customer',{id:receipt.id,action:'request',reason:'Size'},409);
+await api('ship','owner',{id:receipt.id,status:'Delivered',tracking:''});
+const ret=(user,action,status)=>api('return',user,{id:receipt.id,action,reason:'Too small',note:'Return to store'},status);
+await ret('other','request',404);
+await ret('customer','request');
+await ret('customer','request',409);
+await ret('customer','approve',403);
+await ret('owner','approve');
+await ret('owner','refund');
+await ret('owner','refund',409);
+assert.equal((await api('me','customer')).orders.find(o=>o.id===receipt.id).state,'Refunded');
+console.log('Passed: return eligibility, access controls, approval, demo refund and duplicate prevention.');
+
+for(const [category,count] of Object.entries({Sportstyle:84,Running:88,Performance:85,Apparel:81})){
+ const group=catalog.filter(p=>p.department===category);
+ assert.equal(group.length,count);
+ assert.equal(new Set(group.map(p=>p.name+'|'+p.color)).size,count);
+}
+for(const status of ['Packing','Shipped','Delivered']){
+ await api('ship','owner',{id:purchase.id,status,tracking:'Test tracking'});
+}
+await api('return','customer',{id:purchase.id,action:'request',reason:'Fit'});
+await api('return','owner',{id:purchase.id,action:'approve',note:'Send it back.'});
+session.payment_intent='pi_mock';
+let issued=0;
+globalThis.fetch=async(url,options)=>{
+ if(url.endsWith('/cs_test_mock'))return Response.json(session);
+ assert(url.startsWith('https://api.stripe.com/v1/refunds'));
+ if(options.method==='POST'){
+   issued++;
+   assert.equal(options.headers['Idempotency-Key'],'return-'+purchase.id);
+   assert.equal(Number(options.body.get('amount')),session.amount_total);
+ }
+ return Response.json({id:'re_test',currency:'inr',amount:session.amount_total,payment_intent:'pi_mock',status:options.method==='POST'?'pending':'succeeded'});
+};
+for(const state of ['Processing','Refunded']){
+ await api('return','owner',{id:purchase.id,action:'refund'});
+ assert.equal((await api('me','customer')).orders.find(o=>o.id===purchase.id).state,state);
+}
+assert.equal(issued,1);
+console.log('Passed: all category counts, distinct colourways, Stripe refund creation and pending-to-completed reconciliation.');

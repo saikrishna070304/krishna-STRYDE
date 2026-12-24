@@ -39,7 +39,7 @@ async function refreshUser(){
 }
 function pageLabels(){
  const label=$('#store-mode');
- if(label)label.textContent=paymentMode==='live'?'USD':paymentMode==='test'?'Stripe test mode · USD':'Demo checkout · USD';
+ if(label)label.textContent=paymentMode==='live'?'INR':paymentMode==='test'?'Stripe test mode · INR':'Demo checkout · INR';
  $('.tools .account')?.classList.toggle('connected',!!me);
 }
 function recent(){
@@ -52,7 +52,7 @@ function rememberProduct(id){
 function renderPicks(){
  const viewed=recent(), purchased=purchases.filter(o=>['Paid','Test','Demo'].includes(o.payment)).flatMap(o=>o.items.map(i=>i.id));
  const signal=[...favorites,...purchased,...viewed.slice(0,6)].map(byId).filter(Boolean);
- const score=p=>signal.reduce((n,s,i)=>n+((p.department===s.department?6:0)+(p.color.split(' / ')[0]===s.color.split(' / ')[0]?2:0)+(Math.abs(s.price-p.price)<2400?1:0))/(1+i*.15),0)
+ const score=p=>signal.reduce((n,s,i)=>n+((p.department===s.department?6:0)+(p.color.split(' / ')[0]===s.color.split(' / ')[0]?2:0)+(Math.abs(s.price-p.price)<204000?1:0))/(1+i*.15),0)
    +(p.department===me?.interest?15:0)+(p.badge==='New'?1:0);
  const taken=new Set([...highlights(),...signal].map(p=>p.name));
  const picks=products.filter(p=>p.stock!==0 && !taken.has(p.name)).sort((a,b)=>score(b)-score(a)).filter(p=>{
@@ -105,16 +105,15 @@ async function launchStore(){
    return showOrders();
  }
  if(params.has('cancelled') && me)return showOrders();
+ if(['returns','refunds','payments'].includes(view)){if(me)location.hash=view;else login(view);return;}
  if(view==='checkout' && bag.length)return startCheckout();
  if(view==='account' || location.hash==='#account')return openAccount();
 }
+let afterLogin='account';
 function login(target){
- const local=location.hostname==='127.0.0.1';
- openPanel('login',panelTitle('My Account')+`<div class="account-body">
-   <div class="identity">${icon('person')}</div><h3>${target==='checkout'?'Sign in to check out':'Welcome to SHOOOZ'}</h3>
-   <p>Save your preferences, track orders and get personalized picks.${target==='checkout'?' Your bag will be here when you return.':''}</p>
-   <a class="pill dark" target="_top" href="/signin-with-chatgpt?return_to=${encodeURIComponent('/?open='+target)}">${local?'Sign in to local demo':'Sign in with ChatGPT'}</a>
-   </div>`);
+ afterLogin=target;
+ panel.close();
+ if(location.hash==='#login')renderService('login');else location.hash='login';
 }
 function itemButton(key,text){
  return `<button class="account-row" data-store="${key}">${text}${icon('down')}</button>`;
@@ -126,7 +125,9 @@ function openAccount(){
  <div class="identity">${esc(me.name[0]?.toUpperCase())}</div>
  <h3>${esc(me.name)}</h3><p>${esc(me.email)}</p>
  ${itemButton('orders','Orders & tracking ('+purchases.length+')')}
- ${itemButton('profile','Edit profile')}
+ <a class="account-row" href="#payments">Payment history ${icon('down')}</a>
+ <a class="account-row" href="#returns">Returns &amp; refunds ${icon('down')}</a>
+ ${itemButton('profile' ,'Edit profile')}
  ${itemButton('wishlist','Wishlist ('+favorites.length+')')}
  ${me.admin?itemButton('admin','Admin dashboard'):''}
  ${me.claim?'<details><summary>Set up store owner</summary><form id="claim" class="fields"><label>One-time owner code<input type="password" required autocomplete="off" name="code"></label><button class="pill dark">Claim owner access</button></form></details>':''}
@@ -165,7 +166,7 @@ async function placeOrder(){
  const button=$('[data-action=confirm]');
  busy=true;button.disabled=true;
  try{
-  const r=await call('order',{key:orderKey,mode:paymentMode,express,name:draft.name??me.name,address:draft.address||'',items:bag.map(l=>({...l,price:byId(l.id).price}))});
+  const r=await call('order',{key:orderKey,currency:'inr',mode:paymentMode,express,name:draft.name??me.name,address:draft.address||'',items:bag.map(l=>({...l,price:byId(l.id).price}))});
   if(r.url){location.assign(r.url);return}
   await refreshUser();
   finishOrder(r.id);
@@ -182,23 +183,24 @@ function finishOrder(id){
  bag=bag.filter(i=>i.qty>0);
  persist();renderPicks();
  openPanel('done',panelTitle(order.payment==='Demo'?'Demo order complete':'Order confirmed')+
-   `<div class="empty">${icon('check')}<h3>${money(order.total)} · #${id.slice(0,10)}</h3>
+   `<div class="empty">${icon('check')}<h3>${money(order.total,order.currency)} · #${id.slice(0,10)}</h3>
    <p>${order.payment==='Paid'?'Your payment was received.':'No payment was taken. No items will ship.'}</p>
    <button class="pill dark" data-store="orders">View order history</button></div>`);
 }
 const stages=['Placed','Packing','Shipped','Delivered'];
 function orderCard(o,admin=false){
  const stage=stages.indexOf(o.status);
- return `<article class="receipt"><header><b>#${o.id.slice(0,10)}</b><b>${money(o.total)}</b></header>
+ return `<article class="receipt"><header><b>#${o.id.slice(0,10)}</b><b>${money(o.total,o.currency)}</b></header>
  <small>${dateLabel(o.created)} · ${esc(o.payment)} · ${o.delivery?'Express':'Standard'}</small>
  ${admin?`<p>${esc(o.customer)} · ${esc(o.email)}</p><p>${esc(o.address)}</p>`:''}
- ${o.items.map(i=>`<div class="purchase"><span>${i.qty} × ${esc(i.name)}<small>${esc(i.color)} · Size ${esc(i.size)}</small></span>${money(i.price*i.qty)}</div>`).join('')}
- ${o.delivery?`<div class="purchase">Delivery <span>${money(o.delivery)}</span></div>`:''}
+ ${o.items.map(i=>`<div class="purchase"><span>${i.qty} × ${esc(i.name)}<small>${esc(i.color)} · Size ${esc(i.size)}</small></span>${money(i.price*i.qty,o.currency)}</div>`).join('')}
+ ${o.delivery?`<div class="purchase">Delivery <span>${money(o.delivery,o.currency)}</span></div>`:''}
  ${stage<0?`<b>${esc(o.status)}</b>`:`<ol class="timeline">${stages.map((s,i)=>`<li class="${stage>=i?'passed':''}" ${i===stage?'aria-current="step"':''}>${s}</li>`).join('')}</ol>`}
  ${o.tracking?`<p>Tracking · ${esc(o.tracking)}</p>`:''}
  ${admin && stage>=0 && stage<3?`<form class="ship fields" data-id="${o.id}"><input type="hidden" name="status" value="${stages[stage+1]}">
  ${stage===1?'<label>Carrier and tracking ID<input required name="tracking" maxlength="90"></label>':''}
  <button class="pill dark">Mark as ${stages[stage+1].toLowerCase()}</button></form>`:''}
+ ${returnControls(o,admin)}
  ${!admin && o.payment==='Pending'?`<button class="link" data-payment="${o.id}">Check or resume payment</button><br><button class="link" data-cancel="${o.id}">Cancel unpaid order</button>`:''}
  </article>`;
 }
@@ -209,14 +211,14 @@ async function showOrders(){
 
 let dashboard;
 function analytics(){
- const paid=dashboard.orders.filter(o=>o.payment==='Paid');
+ const paid=dashboard.orders.filter(o=>o.payment==='Paid' && o.currency==='inr' && o.state!=='Refunded');
  const totals=new Map();
  for(const order of paid)for(const line of order.items)totals.set(line.department,(totals.get(line.department)||0)+line.qty*line.price);
  const revenue=paid.reduce((sum,o)=>sum+o.total,0);
- const kpis=[['Paid revenue',money(revenue)],['Paid orders',paid.length],['Average order',money(paid.length?Math.round(revenue/paid.length):0)],['Demo orders',dashboard.orders.filter(o=>o.payment==='Demo').length]];
+ const kpis=[['Net INR sales',money(revenue)],['Paid orders',paid.length],['Average order',money(paid.length?Math.round(revenue/paid.length):0)],['Demo orders',dashboard.orders.filter(o=>o.payment==='Demo').length]];
  const top=Math.max(1,...totals.values());
  return `<div class="metrics">${kpis.map(([label,value])=>`<div><small>${label}</small><strong>${value}</strong></div>`).join('')}</div>
- <h3>Sales by category</h3><small>All-time paid merchandise sales, excluding delivery.</small>
+ <h3>Sales by category</h3><small>INR sales excluding delivery and refunds.</small>
  ${departments.map(d=>`<div class="bar-label">${d}<b>${money(totals.get(d)||0)}</b></div><progress max="${top}" value="${totals.get(d)||0}"></progress>`).join('')}
  <h3>Low stock</h3>${dashboard.products.filter(p=>p.active && p.stock<=5).map(stockButton).join('')||'<p>All active products have more than five units.</p>'}`;
 }
@@ -229,7 +231,7 @@ async function adminView(tab='admin'){
  const tabs={admin:'Overview',inventory:'Products',fulfill:'Orders'};
  const content=tab==='admin'?analytics():tab==='inventory'?
  `<button class="pill dark" data-edit="">Add product</button><div>${dashboard.products.map(stockButton).join('')}</div>`:
- dashboard.orders.map(o=>orderCard(o,true)).join('')||'<p>No orders yet.</p>';
+ dashboard.orders.slice().sort((a,b)=>Number(!!b.state)-Number(!!a.state)).map(o=>orderCard(o,true)).join('')||'<p>No orders yet.</p>';
  openPanel(tab,titleBack('Admin dashboard')+`<div class="rows dashboard">
  <div class="switcher">${Object.entries(tabs).map(([key,label])=>`<button data-store="${key}" aria-pressed="${key===tab}">${label}</button>`).join('')}</div>${content}</div>`);
 }
@@ -242,7 +244,7 @@ function editor(id){
  <label>Category<select name="department">${departments.map(d=>`<option ${p.department===d?'selected':''}>${d}</option>`).join('')}</select></label>
  <label>Photo from library<select name="image">${originalProducts.map(v=>`<option value="${v.id}" ${p.image===v.id?'selected':''}>${esc(v.name)} · ${esc(v.color)}</option>`).join('')}</select></label>
  <img class="sample" alt="Selected product" src="${photo(originalProducts.find(v=>v.id===p.image))}">
- <label>Price in USD<input name="price" type="number" min="0.50" step=".01" required value="${p.price?(p.price/100).toFixed(2):''}"></label>
+ <label>Price in INR<input name="price" type="number" min="0.50" step=".01" required value="${p.price?(p.price/100).toFixed(2):''}"></label>
  <label>Stock across sizes<input name="stock" type="number" min="0" max="100000" required value="${p.stock}"></label>
  <label>Description<textarea name="description" maxlength="500" required rows="3">${esc(p.description)}</textarea></label>
  <label>Label<select name="badge"><option value="">None</option><option ${p.badge==='New'?'selected':''}>New</option><option ${p.badge==='Bestseller'?'selected':''}>Bestseller</option></select></label>
@@ -254,6 +256,7 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('submit',async e=>{
  e.preventDefault();
+ if(e.target.matches('.return-form'))return handleReturn(e);
  const form=e.target,button=$('button',form);
  if(button.disabled)return;
  button.disabled=true;

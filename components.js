@@ -18,7 +18,7 @@ function icon(name) {
 }
 const logo = `<a class="brand" href="#home" aria-label="SHOOOZ home"><img src="assets/mark.svg" width="36" height="26" alt=""><span>SHOOOZ</span></a>`;
 const navigation = `<a href="#shop">Shop All</a>` + departments.map(d => `<a href="#shop/${d}">${d}</a>`).join('');
-const money = cents => '$' + (cents / 100).toFixed(2);
+const money = (amount,currency='inr')=>new Intl.NumberFormat('en-IN',{style:'currency',currency,minimumFractionDigits:amount%100?2:0,maximumFractionDigits:2}).format(amount/100);
 function action(name, label, symbol, extra = '') {
   return `<button type="button" class="icon ${name}" data-action="${name}" aria-label="${label}">${icon(symbol)}${extra}</button>`;
 }
@@ -34,10 +34,10 @@ function footer() {
   return `<div class="footer-grid">
     <div>${logo}<p>IndraPallem, Kakinada, India</p></div>
     <div><h3>Shop</h3>${navigation}</div>
-    <div><h3>Customer care</h3><button data-action="account">Account &amp; orders</button><button data-action="guide">Size guide</button>
+    <div><h3>Customer care</h3><button data-action="account">Account &amp; orders</button><a href="#payments">Payment history</a><a href="#returns">Returns &amp; refunds</a><button data-action="guide">Size guide</button>
     <button data-action="wishlist">Wishlist</button><button data-action="bag">Shopping bag</button>
     <a href="mailto:shoooz@shoeshop.com">shoooz@shoeshop.com</a></div></div>
-    <div class="legal"><span>© ${new Date().getFullYear()} SHOOOZ</span><span><span id="store-mode">USD</span></span></div>`;
+    <div class="legal"><span>© ${new Date().getFullYear()} SHOOOZ</span><span><span id="store-mode">INR</span></span></div>`;
 }
 function heroText(slide) {
   const p = byId(slide.id);
@@ -56,6 +56,7 @@ function categoryTiles() {
     `<a href="#shop/${d}"><img loading="lazy" src="assets/${['r','f1','p','tee'][i]}.webp" alt=""><span>${d}${icon('up')}</span></a>`).join('')}</div>`;
 }
 function photo(p, alternate = false) {
+  if(p.art)return `assets/${p.art}.webp#tone${p.tone}`;
   return `assets/${p.image||p.id}${alternate || p.apparel ? '' : '_LT'}.webp`;
 }
 function heart(p) {
@@ -69,7 +70,7 @@ function card(p) {
     <span class="quick">Choose size ${icon('plus')}</span></span>
     <span class="caption"><strong>${p.name}</strong><span>${money(p.price)}</span></span>
     <span class="muted">${p.department} · ${p.color}</span>
-    </button>${heart(p)}</article>`;
+    </button>${swatches(p)}${heart(p)}</article>`;
 }
 function listItem(p, suffix = '') {
   return `<div class="row"><button class="mini" data-product="${p.id}">
@@ -89,12 +90,12 @@ function productView(p, returnTo) {
     <div class="product-grid">
     <div class="gallery">
       <img id="product-photo" src="${photo(p)}" alt="${p.name} in ${p.color}">
-      ${p.apparel ? '' : `<div class="thumbnails">${[false,true].map((side,i) => `<button data-side="${i}" aria-label="${i ? 'Right' : 'Left'} shoe" aria-pressed="${!side}"><img src="${photo(p,side)}" alt=""></button>`).join('')}</div>`}
+      ${p.apparel || p.art ? '' : `<div class="thumbnails">${[false,true].map((side,i) => `<button data-side="${i}" aria-label="${i ? 'Right' : 'Left'} shoe" aria-pressed="${!side}"><img src="${photo(p,side)}" alt=""></button>`).join('')}</div>`}
     </div>
     <div class="details"><span class="muted">${p.brand} / ${p.department}</span>
       <h2 id="panel-title">${p.name}</h2><strong>${money(p.price)}</strong>
       <p>${p.description}</p>
-      <div>Color <b>${p.color}</b></div>
+      <div>Colour <b>${p.color}</b></div>
       ${variants.length < 2 ? '' : `<div class="variants">${variants.map(v => `<button data-product="${v.id}" aria-pressed="${v===p}" aria-label="${v.color}"><img src="${photo(v)}" alt=""></button>`).join('')}</div>`}
       <div class="size-title"><b>Select size${p.apparel ? '' : ' (US M)'}</b><button class="link" data-action="guide">Size guide</button></div>
       <div class="sizes">${p.sizes.map(s => `<button data-size="${s}" aria-pressed="false">${s}</button>`).join('')}</div>
@@ -128,7 +129,7 @@ function bagRow(line, index, checkout) {
 function bagView(checkout = false) {
   const count = bagCount();
   const total = subtotal();
-  const delivery = checkout && express ? 1200 : 0;
+  const delivery = checkout && express ? 14900 : 0;
   const title = panelTitle(checkout ? (paymentMode==='demo'?'Demo checkout':'Checkout') : `Shopping Bag (${count})`,checkout);
   if (!count) return title + empty('Your bag is empty.','bag');
   return title + `<div class="rows">
@@ -136,7 +137,7 @@ function bagView(checkout = false) {
     ${bag.map((line,i)=>bagRow(line,i,checkout)).join('')}
     ${checkout ? `<fieldset><legend>Delivery</legend>
       <label><input type="radio" name="delivery" value="standard" ${express ? '' : 'checked'}> Standard <b>Free</b></label>
-      <label><input type="radio" name="delivery" value="express" ${express ? 'checked' : ''}> Express <b>$12.00</b></label>
+      <label><input type="radio" name="delivery" value="express" ${express ? 'checked' : ''}> Express <b>₹149</b></label>
     </fieldset>` : ''}</div>
     <div class="summary">
       ${checkout ? `<div>Subtotal <span>${money(total)}</span></div><div>Delivery <span>${money(delivery)}</span></div>` : ''}
@@ -151,7 +152,8 @@ function catalogView(department) {
     <div class="section-heading"><h1>${department || 'Shop All'}</h1><span class="result-count" role="status"></span></div>
     <div class="filters">
       <label>Size <select id="size-filter" aria-label="Filter by size"><option value="">All</option>${sizes.map(s=>`<option value="${s}">${isNaN(s)?s:'US M '+s}</option>`).join('')}</select>${icon('down')}</label>
-      <label>Price <select id="price" aria-label="Filter by price"><option value="">All</option><option value="low">Under $100</option><option value="mid">$100 – $149.99</option><option value="high">$150+</option></select>${icon('down')}</label>
+      <label>Price <select id="price" aria-label="Filter by price"><option value="">All</option><option value="low">Under ₹4,000</option><option value="mid">₹4,000 – ₹7,999</option><option value="high">₹8,000+</option></select>${icon('down')}</label>
+      <label>Colour <select id="colour" aria-label="Filter by colour"><option value="">All</option>${['Red','Blue','Green','Orange','Purple','Grey','White','Black','Pink','Silver','Mint','Cream'].map(c=>'<option>'+c+'</option>').join('')}</select>${icon('down')}</label>
       <label>Sort <select id="sort" aria-label="Sort products"><option value="">Featured</option><option value="low">Price: Low to high</option><option value="high">Price: High to low</option><option value="new">Newest</option></select>${icon('down')}</label>
     </div>
     <div class="grid"></div>`;

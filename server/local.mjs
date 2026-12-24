@@ -38,7 +38,7 @@ if(import.meta.main){
    if(login||url.pathname==='/signout-with-chatgpt'){
      const next=url.searchParams.get('return_to')||'/';
      res.writeHead(302,{'Set-Cookie':'localDemo='+(login?'on':'off')+'; HttpOnly; Path=/; SameSite=Lax',
-       Location:['/','/?open=account','/?open=checkout'].includes(next)?next:'/'}).end();return;
+       Location:['/','/?open=account','/?open=checkout','/?open=returns','/?open=payments','/?open=refunds'].includes(next)?next:'/'}).end();return;
    }
    const headers=new Headers(req.headers);
    for(const key of [...headers.keys()]) if(key.startsWith('oai-'))headers.delete(key);

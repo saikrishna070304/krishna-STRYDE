@@ -19,13 +19,20 @@ async function setup(db) {
    'CREATE TABLE IF NOT EXISTS products (id TEXT PRIMARY KEY, details TEXT NOT NULL, price INTEGER NOT NULL, stock INTEGER NOT NULL CHECK(stock>=0), active INTEGER NOT NULL DEFAULT 1, rev INTEGER DEFAULT 0)',
    'CREATE TABLE IF NOT EXISTS profiles (uid TEXT PRIMARY KEY, name TEXT, address TEXT, interest TEXT)',
    'CREATE TABLE IF NOT EXISTS orders (id TEXT PRIMARY KEY, uid TEXT NOT NULL, created INTEGER NOT NULL, email TEXT, customer TEXT, address TEXT, items TEXT NOT NULL, delivery INTEGER, total INTEGER, payment TEXT, status TEXT, tracking TEXT DEFAULT "", session TEXT, updated INTEGER)',
+   'CREATE TABLE IF NOT EXISTS returns (order_id TEXT PRIMARY KEY,state TEXT NOT NULL,reason TEXT NOT NULL,requested INTEGER,changed INTEGER,note TEXT,refund_id TEXT)',
    'CREATE INDEX IF NOT EXISTS purchases ON orders(uid,created)'
   ];
   await db.batch(schema.map(q=>db.prepare(q)));
-  if(!await db.prepare("SELECT key FROM settings WHERE key='seed-v1'").first()){
-    await db.batch([...seed.map(p=>db.prepare('INSERT OR IGNORE INTO products (id,details,price,stock) VALUES (?,?,?,?)')
-      .bind(p.id,JSON.stringify({...p,image:p.id}),p.price,25)),
-      db.prepare("INSERT OR IGNORE INTO settings VALUES('seed-v1','1')")]);
+  if(!await db.prepare("SELECT key FROM settings WHERE key='inr-v1'").first()){
+    // Atomic migration also preserves existing inventory and administrator edits.
+    const batch=[db.prepare("UPDATE products SET price=price*85,rev=rev+1 WHERE NOT EXISTS (SELECT 1 FROM settings WHERE key='inr-v1')")];
+    for(let i=0;i<seed.length;i+=18){
+      const group=seed.slice(i,i+18);
+      batch.push(db.prepare('INSERT OR IGNORE INTO products(id,details,price,stock) VALUES '+group.map(()=>'(?,?,?,25)').join(','))
+        .bind(...group.flatMap(p=>[p.id,JSON.stringify({...p,image:p.id}),p.price])));
+    }
+    batch.push(db.prepare("INSERT OR IGNORE INTO settings VALUES('inr-v1','1')"));
+    await db.batch(batch);
   }
 }
 async function stripe(key,path,data,requestKey){
@@ -49,7 +56,7 @@ async function checkSignature(raw,signature,secret){
   throw new ShopError('Invalid event',400);
 }
 const catalogRow = r => ({...JSON.parse(r.details),price:r.price,active:!!r.active,stock:r.stock,rev:r.rev});
-function historyRow({uid,session, ...row}){return {...row,items:JSON.parse(row.items)}}
+function historyRow({uid,session, ...row}){return {...row,currency:currencyOf(row),items:JSON.parse(row.items)}}
 async function api(req,env,url){
   const db=env.DB;
   const key=env.STRIPE_SECRET_KEY;
@@ -71,7 +78,7 @@ async function api(req,env,url){
     const id=session.client_reference_id;
     const order=await one('SELECT * FROM orders WHERE id=?',id);
     if(!order || order.payment!=='Pending')return;
-    check(session.id===order.session && session.currency==='usd' && session.amount_total===order.total,'Payment could not be verified.',409);
+    check(session.id===order.session && session.currency===currencyOf(order) && session.amount_total===order.total,'Payment could not be verified.',409);
     if(session.payment_status==='paid'){
       await change("UPDATE orders SET payment=?, status='Placed',updated=? WHERE id=? AND payment='Pending'",session.livemode?'Paid':'Test',Date.now(),id);
     }else if(session.status==='expired'){
@@ -99,9 +106,10 @@ async function api(req,env,url){
     try{body=JSON.parse(raw)}catch{throw new ShopError('Invalid data.')}
     check(body && typeof body==='object','Invalid form.');
   }
+  if(route==='return'&&post)return processReturn({db,uid,admin,body,key});
   const profile=await one('SELECT name,address,interest FROM profiles WHERE uid=?',uid);
   if(route==='me'&&!post){
-    const orders=(await rows('SELECT * FROM orders WHERE uid=? ORDER BY created DESC',uid)).map(historyRow);
+    const orders=(await rows(orderQuery+' WHERE uid=? ORDER BY created DESC',uid)).map(historyRow);
     return {user:{email,name:profile?.name||email.split('@')[0]||'Runner',address:profile?.address||'',interest:profile?.interest||'',admin,claim:!owner&&!!env.OWNER_DIGEST},orders,checkout};
   }
   if(route==='claim'&&post){
@@ -126,7 +134,7 @@ async function api(req,env,url){
     return {ok:session.payment_status==='paid'};
   }
   if(route==='order'&&post){
-    check(body.mode===checkout,'Checkout has changed. Refresh before placing your order.',409);
+    check(body.mode===checkout && body.currency==='inr','Checkout has changed. Refresh before placing your order.',409);
     const list=body.items;
     check(Array.isArray(list) && list.length && list.length<=40,'Choose 1–40 bag items.');
     const demo=checkout==='demo';
@@ -135,7 +143,7 @@ async function api(req,env,url){
     const id=await digest(uid+':'+clean(body.key,80));
     const prior=await one('SELECT payment,session FROM orders WHERE id=?',id);
     if(prior) return {id,url:prior.payment==='Pending'?(await stripe(key,'/'+prior.session)).url:null};
-    const delivery=body.express===true?1200:0;
+    const delivery=body.express===true?14900:0;
     const stock=new Map();
     const available=(await rows('SELECT * FROM products WHERE active=1')).map(catalogRow);
     const items=list.map(line=>{
@@ -144,13 +152,13 @@ async function api(req,env,url){
       check(line.price===p.price,'A price has changed. Refresh the store and review your bag.',409);
       stock.set(p.id,(stock.get(p.id)||0)+line.qty);
       check(stock.get(p.id)<=p.stock,'Insufficient stock for '+p.name+'. Reduce the quantity or choose another color.',409);
-      return {id:p.id,name:p.name,color:p.color,department:p.department,size:line.size,qty:line.qty,price:p.price};
+      return {currency:"inr",id:p.id,name:p.name,color:p.color,department:p.department,size:line.size,qty:line.qty,price:p.price};
     });
     const total=delivery+items.reduce((n,i)=>n+i.qty*i.price,0);
     let session=null;
     if(!demo){
       const data={mode:'payment',client_reference_id:id,success_url:url.origin+'/?verified='+id,cancel_url:url.origin+'/?cancelled='+id,
-        'payment_method_types[0]':'card','line_items[0][price_data][currency]':'usd','line_items[0][price_data][unit_amount]':String(total),
+        'payment_method_types[0]':'card','line_items[0][price_data][currency]':'inr','line_items[0][price_data][unit_amount]':String(total),
         'line_items[0][price_data][product_data][name]':'SHOOOZ order '+id.slice(0,10),'line_items[0][quantity]':'1'};
       if(email)data.customer_email=email;
       session=await stripe(key,'',data,id);
@@ -168,7 +176,7 @@ async function api(req,env,url){
   check(admin,'Store administrator access required.',403);
   if(route==='admin'&&!post){
     return {products:(await rows('SELECT * FROM products ORDER BY rowid DESC')).map(catalogRow),
-      orders:(await rows('SELECT * FROM orders ORDER BY created DESC')).map(historyRow)};
+      orders:(await rows(orderQuery+' ORDER BY created DESC')).map(historyRow)};
   }
   if(route==='ship'&&post){
     const id=clean(body.id), tracking=clean(body.tracking,90,true);
