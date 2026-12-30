@@ -4,7 +4,7 @@ const source = path=>fs.readFileSync(path,'utf8');
 const goods = vm.runInNewContext(source('../catalog.js')+'\n'+source('../extra.js')+'\nproducts');
 const web = {};
 for(const file of fs.readdirSync('..')) {
- if(!file.match(/\.(html|css|js)$/)) continue;
+ if(!file.match(/\.(html|css|js|webmanifest)$/)) continue;
  web['/'+file] = source('../'+file);
 }
 for(const p of goods) for(const suffix of p.art||p.apparel?['']:['','_LT']) {

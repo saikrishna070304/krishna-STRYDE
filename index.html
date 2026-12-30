@@ -1,43 +1,105 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>SHOOOZ — Running, Sportstyle &amp; Performance</title>
-  <meta name="description" content="Explore the SHOOOZ collection of running shoes, sportstyle sneakers, performance footwear and training apparel.">
-  <link rel="icon" href="assets/mark.svg">
-  <link rel="preload" as="font" type="font/ttf" href="assets/inter.ttf" crossorigin>
-  <link rel="preload" as="font" type="font/ttf" href="assets/anton.ttf" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=4">
-  <script src="catalog.js?v=4" defer></script>
-  <script src="extra.js?v=4" defer></script>
-  <script src="components.js?v=4" defer></script>
-  <link rel="stylesheet" href="store.css?v=4">
-  <script src="store.js?v=4.1" defer></script>
-  <link rel="stylesheet" href="account.css?v=4">
-  <script src="account.js?v=4" defer></script>
-  <script src="script.js?v=4" defer></script>
-</head>
-<body>
-  <a class="skip" href="#main">Skip to content</a>
-  <header id="header"></header>
-  <main id="main" tabindex="-1">
-    <section class="hero" aria-label="Featured collection" aria-roledescription="carousel">
-      <img class="campaign active" src="assets/race.webp" alt="Red ASICS Metaspeed Sky Paris pushing off the track" fetchpriority="high">
-      <img class="campaign" src="assets/city.webp" alt="Silver ASICS GEL-Kayano 14 on concrete steps" fetchpriority="low">
-      <img class="campaign" src="assets/run.webp" alt="Gray ASICS GEL-Nimbus 25 on a lakeside run" fetchpriority="low">
-      <div class="hero-copy" aria-live="polite"></div>
-      <div class="hero-bar"></div>
-    </section>
-    <section id="trending" class="section"></section>
-    <section id="categories" class="section"></section>
-    <section id="picks" class="section"></section>
-    <section id="shop" class="section" hidden></section>
-    <section id="service" hidden></section>
-  </main>
-  <footer id="contact"></footer>
-  <dialog aria-labelledby="panel-title" id="panel"></dialog>
-  <div id="status" role="status"></div>
-  <noscript>Please enable JavaScript to browse SHOOOZ.</noscript>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>STRYDE — Running, Sportstyle &amp; Performance</title>
+    <meta property="og:title" content="STRYDE — Footwear &amp; Apparel" />
+    <meta
+      property="og:description"
+      content="Find your fit, compare trainers and design a pair with STRYDE Studio."
+    />
+    <meta
+      property="og:image"
+      content="https://saikrishna070304.github.io/e-commerce-store/assets/race.webp"
+    />
+    <meta
+      name="description"
+      content="Explore the STRYDE collection of running shoes, sportstyle sneakers, performance footwear and training apparel."
+    />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#111214" />
+    <script>
+      try {
+        document.documentElement.dataset.theme = localStorage.getItem('stryde:theme') || 'light';
+      } catch {}
+    </script>
+    <link rel="icon" href="assets/mark.svg" />
+    <link rel="preload" as="font" type="font/ttf" href="assets/inter.ttf" crossorigin />
+    <link rel="preload" as="font" type="font/ttf" href="assets/anton.ttf" crossorigin />
+    <link rel="stylesheet" href="styles.css?v=6" />
+    <script src="catalog.js?v=6" defer></script>
+    <script src="extra.js?v=6" defer></script>
+    <script src="components.js?v=6" defer></script>
+    <link rel="stylesheet" href="store.css?v=6" />
+    <script src="store.js?v=6" defer></script>
+    <link rel="stylesheet" href="account.css?v=6" />
+    <script src="account.js?v=6" defer></script>
+    <link rel="stylesheet" href="stryde.css?v=6" />
+    <script src="script.js?v=6" defer></script>
+    <script type="module" src="main.js?v=6"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div id="rail">
+      <button data-guest="start" id="guest-entry">Guest access</button>
+      <a href="#fit">Find your fit</a><a href="#studio">Studio</a>
+      <a href="#compare">Compare <span data-count>0</span></a>
+      <button data-action="theme" aria-label="Dark mode">
+        <svg
+          width="17"
+          height="17"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          aria-hidden="true"
+        >
+          <path d="M21 14a9 9 0 0 1-11-11 9.3 9.3 0 1 0 11 11Z" />
+        </svg>
+      </button>
+    </div>
+    <header id="header"></header>
+    <main id="main" tabindex="-1">
+      <section class="hero" aria-label="Featured collection" aria-roledescription="carousel">
+        <img
+          class="campaign active"
+          src="assets/race.webp"
+          alt="Red ASICS Metaspeed Sky Paris pushing off the track"
+          fetchpriority="high"
+        />
+        <img
+          class="campaign"
+          src="assets/city.webp"
+          alt="Silver ASICS GEL-Kayano 14 on concrete steps"
+          fetchpriority="low"
+        />
+        <img
+          class="campaign"
+          src="assets/run.webp"
+          alt="Gray ASICS GEL-Nimbus 25 on a lakeside run"
+          fetchpriority="low"
+        />
+        <div class="hero-copy" aria-live="polite"></div>
+        <div class="hero-bar"></div>
+      </section>
+      <section id="trending" class="section">
+        <div class="skeleton" aria-label="Loading collection"></div>
+      </section>
+      <section id="features" class="section"></section>
+      <section id="categories" class="section"></section>
+      <section id="picks" class="section"></section>
+      <section id="recent" class="section"></section>
+      <section id="experience" class="section" hidden></section>
+      <section id="shop" class="section" hidden></section>
+      <section id="service" hidden></section>
+    </main>
+    <a href="#compare" id="compare-link" class="pill dark" hidden
+      >Compare (<span data-count>0</span>) →</a
+    >
+    <footer id="contact"></footer>
+    <dialog aria-labelledby="panel-title" id="panel"></dialog>
+    <div id="status" role="status"></div>
+    <noscript>Please enable JavaScript to browse STRYDE.</noscript>
+  </body>
 </html>

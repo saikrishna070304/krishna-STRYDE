@@ -31,18 +31,18 @@ if(import.meta.main){
    const url=new URL(req.url,origin);
    if(req.headers.host!==new URL(origin).host || url.origin!==origin){res.writeHead(403).end();return}
    if(url.pathname.startsWith('/assets/') && /^\/assets\/[\w.-]+$/.test(url.pathname) && fs.existsSync('..'+url.pathname)){
-    res.setHeader('Content-Type',url.pathname.endsWith('.svg')?'image/svg+xml':url.pathname.endsWith('.ttf')?'font/ttf':'image/webp');
+    res.setHeader('Content-Type',url.pathname.endsWith('.png')?'image/png':url.pathname.endsWith('.svg')?'image/svg+xml':url.pathname.endsWith('.ttf')?'font/ttf':'image/webp');
     return fs.createReadStream('..'+url.pathname).pipe(res);
    }
    const login=url.pathname==='/signin-with-chatgpt';
    if(login||url.pathname==='/signout-with-chatgpt'){
      const next=url.searchParams.get('return_to')||'/';
-     res.writeHead(302,{'Set-Cookie':'localDemo='+(login?'on':'off')+'; HttpOnly; Path=/; SameSite=Lax',
+     res.writeHead(302,{'Set-Cookie':'localSession='+(login?'on':'off')+'; HttpOnly; Path=/; SameSite=Lax',
        Location:['/','/?open=account','/?open=checkout','/?open=returns','/?open=payments','/?open=refunds'].includes(next)?next:'/'}).end();return;
    }
    const headers=new Headers(req.headers);
    for(const key of [...headers.keys()]) if(key.startsWith('oai-'))headers.delete(key);
-   if(req.headers.cookie?.includes('localDemo=on')){
+   if(req.headers.cookie?.includes('localSession=on')){
     headers.set('oai-authenticated-user-id','local');
     headers.set('oai-authenticated-user-email','runner@example.test');
     env.DB.prepare("INSERT OR IGNORE INTO settings VALUES ('owner','local')").run();
@@ -52,5 +52,5 @@ if(import.meta.main){
    const response=await worker.fetch(new Request(url,{method:req.method,headers,body:req.method==='POST'?Buffer.concat(parts):undefined}),env);
    res.writeHead(response.status,Object.fromEntries(response.headers));
    res.end(Buffer.from(await response.arrayBuffer()));
- }).listen(port,'127.0.0.1',()=>console.log('Local demo only: '+origin));
+ }).listen(port,'127.0.0.1',()=>console.log('Local server: '+origin));
 }

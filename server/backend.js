@@ -55,7 +55,10 @@ async function checkSignature(raw,signature,secret){
   }
   throw new ShopError('Invalid event',400);
 }
-const catalogRow = r => ({...JSON.parse(r.details),price:r.price,active:!!r.active,stock:r.stock,rev:r.rev});
+const catalogRow = r => {
+ const details=JSON.parse(r.details);
+ return {...details,brand:details.brand==='ASICS'?'ASICS':'STRYDE',price:r.price,active:!!r.active,stock:r.stock,rev:r.rev};
+};
 function historyRow({uid,session, ...row}){return {...row,currency:currencyOf(row),items:JSON.parse(row.items)}}
 async function api(req,env,url){
   const db=env.DB;
@@ -159,7 +162,7 @@ async function api(req,env,url){
     if(!demo){
       const data={mode:'payment',client_reference_id:id,success_url:url.origin+'/?verified='+id,cancel_url:url.origin+'/?cancelled='+id,
         'payment_method_types[0]':'card','line_items[0][price_data][currency]':'inr','line_items[0][price_data][unit_amount]':String(total),
-        'line_items[0][price_data][product_data][name]':'SHOOOZ order '+id.slice(0,10),'line_items[0][quantity]':'1'};
+        'line_items[0][price_data][product_data][name]':'STRYDE order '+id.slice(0,10),'line_items[0][quantity]':'1'};
       if(email)data.customer_email=email;
       session=await stripe(key,'',data,id);
     }

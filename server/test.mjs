@@ -79,7 +79,7 @@ await ret('owner','approve');
 await ret('owner','refund');
 await ret('owner','refund',409);
 assert.equal((await api('me','customer')).orders.find(o=>o.id===receipt.id).state,'Refunded');
-console.log('Passed: return eligibility, access controls, approval, demo refund and duplicate prevention.');
+console.log('Passed: return eligibility, access controls, approval, simulated refund and duplicate prevention.');
 
 for(const [category,count] of Object.entries({Sportstyle:84,Running:88,Performance:85,Apparel:81})){
  const group=catalog.filter(p=>p.department===category);

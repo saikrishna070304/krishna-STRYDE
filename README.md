@@ -1,57 +1,73 @@
-# SHOOOZ
+# STRYDE
 
-[Browse on GitHub Pages](https://saikrishna070304.github.io/e-commerce-store/) · [Account and order history](https://shoooz-run-store.m-saimohan070304.chatgpt.site/)
+[Shop STRYDE](https://saikrishna070304.github.io/e-commerce-store/) · [Fit finder](https://saikrishna070304.github.io/e-commerce-store/#fit) · [Studio](https://saikrishna070304.github.io/e-commerce-store/#studio) · [My account](https://shoooz-run-store.m-saimohan070304.chatgpt.site/#login)
 
-A footwear and sportswear storefront with 338 variants across 81 styles. Shop by category, filter by size or price, compare colors and use the size guide. Save favorites and revisit recommendations based on browsing, purchases and your preferred category.
+STRYDE is an Indian footwear and apparel storefront. Explore 81 styles in 338 colourways, find shoes for a training routine, or design an original pair. Prices are in Indian rupees. The public checkout currently simulates purchases. It collects no payment and ships no goods.
 
-## How the two sites work
+![STRYDE homepage showing the running collection](screenshots/store.jpg)
 
-GitHub Pages serves the public catalog, product photos and fonts. The hosted Cloudflare Worker provides the catalog API, ChatGPT sign-in, customer profiles, saved orders and owner dashboard. Its D1 database is the source of truth for prices, stock and fulfillment. Pages loads current products, with the bundled catalog available when the API is offline. Checkout always revalidates stock, sizes and totals on the server.
+## Shopping
 
-The account icon or Checkout opens the companion store. Product IDs, selected sizes, quantities, favorites and recently viewed IDs transfer in a URL fragment. The receiving site removes that fragment. No identity, address or payment data is part of the handoff. Browser bags and favorites are local to each origin and device. Account history is available across signed-in devices. Use the companion store directly for a single continuous session.
+- **Find your fit** filters by budget, size and availability, then ranks three distinct styles by activity, preferred ride and colour. Each result explains the match. The score measures preferences, and the size chart gives an approximate starting point.
+- **Compare** puts up to four variants side by side. Each product has a direct link, zoom, a detail view and an alternate photo when available.
+- **Studio** lets you colour an Arc trainer, add initials, rotate a 3D sketch, save up to eight designs on this device and download a detailed SVG. Designs are independent of the stock catalogue.
+- **Wishlist** shares only product IDs in a URL fragment. Your bag, recent views, saved designs and theme stay in your browser.
+- **Guest access** includes one sample delivery. Place an order, open order history and advance delivery with the simulation controls. Request a return, check refund progress and view receipts under Payment history. The sample dashboard combines illustrative sales with local orders. Reset guest data from the account menu to clear local shopping activity.
 
-## Customer features
-
-- Sign in with ChatGPT to edit your name and preferred category, or place a demo order. An address is unnecessary in demo mode.
-- View order history and refresh tracking for progress from placement through delivery. Tracking details are entered by the shop owner.
-- Demo checkout creates a record without taking money or dispatching goods. Use sample details only.
-
-## Store owner
-
-Sign in to the companion site with your intended owner account. Under My Account, open Set up store owner and enter the separately provided one-time code. Only one account can claim the role. The server compares the code with the secret OWNER_DIGEST and binds the role to the stable account ID. Keep the original code out of Git and all browser scripts.
-
-The admin dashboard shows INR sales including delivery and excluding completed refunds, paid order count, average order, demo order count, merchandise sales by category and low stock. Test and demo payments never count as revenue. Add styles from the image library, edit prices, set stock or hide products. Stock is shared across the sizes of each color. Demo orders do not reserve inventory. The Orders tab advances orders and records the carrier and tracking number.
+![Custom trainer with adjustable colour and heel lettering](screenshots/studio.jpg)
 
 ## Local development
 
-Node.js 24.2 or later, no external packages required. In the downloadable project run these commands from the root. In the GitHub checkout, run them in the server folder.
+Use Node.js 24.2 or newer. The store has no runtime package dependencies. Run these commands from the folder containing `package.json`. In the GitHub checkout that folder is `server/`.
 
-    npm test
-    npm start
+```sh
+npm test
+npm start
+```
 
-Visit http://127.0.0.1:4173/. The loopback-only simulator uses SQLite and a mock sign-in identity with local administrator access. It never receives production credentials. Never expose the development server publicly. The automated tests use an isolated in-memory database and a simulated Stripe service.
+Open [127.0.0.1:4173](http://127.0.0.1:4173/). Use a local HTTP server so the browser can load JavaScript modules. Local sign-in grants access to a simulated owner on a loopback-only SQLite instance. Set `EPHEMERAL=1` to run with a fresh in-memory database. Keep the development server private.
 
-The Worker build uses build.mjs, worker.js and backend.js. The hosted checkout uses public/ for the web files. In GitHub these same files are at the root for Pages. Changes to the GitHub copy do not automatically deploy the Worker. Rebuild and deploy the server separately when changing server or account code. Do not upload local.sqlite or any environment secrets.
+### Verification
 
-## Stripe activation
+`npm test` rebuilds the worker, verifies asset availability and checks catalogue counts, profile access, inventory, order totals, idempotency, fulfilment, payments and refunds against isolated fixtures.
 
-Only enable payments after reviewing actual products, size and pricing data, inventory, merchant policies, privacy, taxes, shipping and returns. This portfolio store uses illustrative merchandise and sample prices. Confirm commercial rights to the assets.
+To run the browser suite, keep the local server running and open another terminal at the repository root.
 
-1. Register the HTTPS endpoint https://shoooz-run-store.m-saimohan070304.chatgpt.site/api/stripe for checkout.session.completed, checkout.session.expired and checkout.session.async_payment_succeeded in Stripe.
-2. Configure STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET as secrets on the hosted Site and redeploy. Use test-mode credentials first. Both secrets must be present for Stripe Checkout. Never paste these values into HTML, GitHub, or chat.
-3. Verify signed notifications, payment resumption, expirations, stock restoration and receipts using Stripe test mode before using production credentials.
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+python tests/storefront.py
+```
 
-Payment uses Stripe-hosted card entry and server-calculated INR totals in paise. A signed event or a server retrieval of the matching paid session confirms payment. Stock is reserved for pending Stripe sessions and released on expiration or cancellation. The dashboard excludes completed refunds from INR sales. Payment statements preserve historical USD amounts. This demo does not implement tax compliance, automatic carrier integrations or reconciliation of chargebacks.
+The suite exercises search, wishlist links, theme persistence, SVG downloads, sizing, comparisons, bag recovery, guest checkout, returns and dashboard controls at three viewport widths. It checks that guest actions send no API writes.
 
-## Assets
+## How it works
 
-The running, sportstyle and performance category photos came from the original SHOOOZ project. Shoe photos were sourced from the ASICS image service using the numeric SKU identifiers in the filenames. ASICS and other product marks belong to their owners. Campaign banners, apparel and the SHOOOZ house designs are AI-generated illustrations. Each new style has six colourways rendered from a common design. Inter and Anton have license files under assets/.
+| Area | Implementation |
+| --- | --- |
+| Interface | Semantic HTML, responsive CSS, native dialogs, keyboard focus management and reduced-motion preferences |
+| Catalogue | `catalog.js` and `extra.js` provide 88 running, 84 sportstyle, 85 performance and 81 apparel variants. Six colour treatments share an image for each house style. Each SKU has independent stock across sizes. |
+| Navigation | `main.js` loads ES modules. `script.js` coordinates hash routes, delegated events and bag state. Hash routes work on GitHub Pages without server rewrites. |
+| Discovery | `discover.js` scores preferences, groups styles, compares products and builds product pages. Ride and cushioning labels are estimates based on catalogue descriptions. |
+| Studio | `studio.js` creates the SVG. `model.js` projects a rotating cross-section mesh onto a canvas. |
+| Accounts | `guest.js` keeps guest orders in local storage. `store.js` and `account.js` handle authenticated requests and order pages. |
+| Offline browsing | `sw.js` caches the public interface and visited media over HTTPS. Signed-in activity and current inventory require a connection. Account and payment responses are excluded. |
+| Server | `worker.js` routes requests. `backend.js` and `returns.js` use a D1 database, server-verified identities and integer amounts in paise. `local.mjs` supplies the SQLite adapter for development. |
 
+GitHub Pages serves static files from the repository root. The account service has a separate deployment with the same interface under `public/`. Signing in from Pages transfers the bag, wishlist and recent product IDs in a URL fragment. Guest orders and Studio designs stay on their original browser and site. Rebuild the worker after changing its source or web files. Exclude local databases, access codes and secrets from version control.
 
-## Indian storefront and after-sales service
+## Store operations
 
-The catalogue has 88 running, 84 sportstyle, 85 performance and 81 apparel variants. Each of the 48 new styles has six colours. Colour swatches share a product card, but the variants have independent SKUs, stock and bag selections. Existing catalogue prices were converted once at ₹85 per US dollar for demo purposes. Express delivery is ₹149 and standard delivery is free.
+The signed-in owner dashboard manages product visibility, pricing, stock, delivery tracking and return approval. The first owner uses a separately provisioned one-time code verified against `OWNER_DIGEST`. Sample dashboard activity is separate from the owner dashboard. Simulated orders do not reserve stock or count toward paid revenue.
 
-Open #login, #payments, #returns or #refunds. Users can print order receipts and request full returns on delivered purchases. The store administrator reviews each request under Orders and supplies instructions or a reason for declining. After receiving the goods, the administrator initiates the full refund, including delivery, in the original currency. Stripe refunds marked Processing can be checked again in the admin dashboard. Reconcile any Needs review state directly in Stripe. Restock inspected items separately through Products. Demo orders and demo refunds never move money.
+Standard delivery is free and express is ₹149. Each delivered order is eligible for one full return request. The owner can approve or decline with instructions. After receiving the goods, the owner initiates a full refund in the original currency and separately updates stock after inspection. Pending Stripe refunds can be checked again from the order. Reconcile cases marked for review directly in Stripe.
 
-For a real shop, configure the return address, review eligibility windows, legal disclosures, GST invoicing and refund policy, and verify Stripe in test mode before enabling payments. The hosted site uses its own database. Keep the public and server releases in sync.
+### Payment configuration
+
+The available Stripe integration uses hosted checkout and server-calculated totals. Set `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` only in the hosting environment. Start with test credentials. Register `/api/stripe` for `checkout.session.completed`, `checkout.session.expired` and `checkout.session.async_payment_succeeded`. Verify payment resumption, expiration, inventory restoration and refunds before accepting real payments.
+
+Review merchandise, prices, asset rights, tax, shipping, privacy and returns before commercial use. Carrier integrations, tax calculation and chargeback reconciliation are outside the current implementation.
+
+## Credits
+
+ASICS shoe photographs use the numeric SKU identifiers in the filenames. Product marks belong to their respective owners. Category photography comes from the original storefront. Campaign banners, apparel and house product images include AI-generated illustrations. Inter and Anton licence files are included in `assets/`.

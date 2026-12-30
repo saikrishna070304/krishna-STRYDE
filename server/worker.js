@@ -2,7 +2,7 @@ const media='https://saikrishna070304.github.io/e-commerce-store';
 export default {
  async fetch(req,env) {
   const {pathname:path}=new URL(req.url);
-  if(path.startsWith('/assets/')) return Response.redirect(media+path+'?v=3',302);
+  if(path.startsWith('/assets/')) return Response.redirect(media+path+'?v=6',302);
   if(path.startsWith("/api/")){
    const headers={"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"};
    if(path==="/api/catalog") headers["Access-Control-Allow-Origin"]="https://saikrishna070304.github.io";
@@ -11,7 +11,7 @@ export default {
   }
   const file=path==='/'?'/index.html':path;
   if(!Object.hasOwn(web,file)) return new Response('Missing',{status:404});
-  const type=file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':'text/html';
+  const type=file.endsWith('.webmanifest')?'application/manifest+json':file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':'text/html';
   return new Response(web[file],{headers:{'Content-Type':type+'; charset=utf-8','Cache-Control':'no-cache'}});
  }
 };
