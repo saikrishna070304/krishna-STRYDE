@@ -46,7 +46,7 @@ function panelMessage(message) {
   alert.textContent = message;
 }
 function highlights() {
-  const pool = [...featured.map((p) => byId(p.id)), ...products].filter(Boolean);
+  const pool = [...['ember','glacier','volt','rose'].map(key=>byId('drift-'+key)),...featured.map((p) => byId(p.id)), ...products].filter(Boolean);
   return [...new Set(pool)].slice(0, 4);
 }
 async function loadProducts() {
@@ -63,7 +63,7 @@ async function loadProducts() {
       color: esc(p.color),
     })),
   );
-  available = true;
+  available = true;window.refreshDrift?.();
 }
 async function refreshUser() {
   if (me?.guest) return;

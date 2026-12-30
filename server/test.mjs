@@ -14,7 +14,7 @@ async function api(route,uid,data,status=200){
  return json;
 }
 const catalog=(await api('catalog')).products;
-assert.equal(catalog.length,338);
+assert.equal(catalog.length,350);
 await api('admin',null,null,401);
 await api('admin','customer',null,403);
 await api('claim','owner',{code:'local-test'});
@@ -81,7 +81,7 @@ await ret('owner','refund',409);
 assert.equal((await api('me','customer')).orders.find(o=>o.id===receipt.id).state,'Refunded');
 console.log('Passed: return eligibility, access controls, approval, simulated refund and duplicate prevention.');
 
-for(const [category,count] of Object.entries({Sportstyle:84,Running:88,Performance:85,Apparel:81})){
+for(const [category,count] of Object.entries({Sportstyle:84,Running:100,Performance:85,Apparel:81})){
  const group=catalog.filter(p=>p.department===category);
  assert.equal(group.length,count);
  assert.equal(new Set(group.map(p=>p.name+'|'+p.color)).size,count);

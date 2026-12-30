@@ -34,6 +34,10 @@ async function setup(db) {
     batch.push(db.prepare("INSERT OR IGNORE INTO settings VALUES('inr-v1','1')"));
     await db.batch(batch);
   }
+  if(!await db.prepare("SELECT key FROM settings WHERE key='drift-v1'").first()){
+    const inserts=seed.filter(p=>p.id.startsWith('drift-')).map(p=>db.prepare('INSERT OR IGNORE INTO products(id,details,price,stock) VALUES(?,?,?,25)').bind(p.id,JSON.stringify({...p,image:p.id}),p.price));
+    await db.batch([...inserts,db.prepare("INSERT OR IGNORE INTO settings VALUES('drift-v1','1')")]);
+  }
 }
 async function stripe(key,path,data,requestKey){
   const headers={Authorization:'Bearer '+key};

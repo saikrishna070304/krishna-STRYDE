@@ -24,7 +24,13 @@ def exercise(browser, width):
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), path
 
     page.goto(URL)
-    expect(locate('.hero h1')).to_be_visible()
+    expect(locate('#giant')).to_be_visible()
+    click('#next')
+    expect(locate('#modelName')).to_have_text('Reef Dash')
+    click('#bagBtn')
+    expect(locate('#panel-title')).to_have_text('Reef Dash')
+    page.keyboard.press('Escape')
+    click('#prev')
     click('[data-action=theme]')
     page.reload()
     expect(locate('html')).to_have_attribute('data-theme', 'dark')

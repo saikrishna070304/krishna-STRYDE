@@ -270,3 +270,10 @@ range.forEach((names, d) =>
     }
   }),
 );
+
+// The Drift collection shares its SKUs with the interactive selector.
+const driftCollection=[["glacier", "Polar Glide", "Glacier / Blue"], ["aqua", "Wave Shift", "Aqua / Blue"], ["olive", "Moss Trail", "Olive / Green"], ["volt", "Volt Surge", "Volt / Green"], ["sandstone", "Dune Pacer", "Sandstone / Brown"], ["ember", "Aero Drift", "Ember / Orange"], ["coral", "Reef Dash", "Coral / Red"], ["rose", "Bloom Rise", "Rose / Pink"], ["burgundy", "Ruby Pulse", "Burgundy / Red"], ["lavender", "Lilac Float", "Lavender / Purple"], ["navy", "Dusk Racer", "Navy / Blue"], ["panda", "Mono Flux", "Panda / Black"]];
+for(const [key,name,color] of driftCollection){
+ const id='drift-'+key;
+ products.push({id,art:id,tone:0,brand:'STRYDE',name,color,department:'Running',price:749900,apparel:false,sizes:shoeSizes,badge:'New',description:'Featherlight knit upper on a sculpted foam sole. Built for long runs and everyday city miles.'});
+}

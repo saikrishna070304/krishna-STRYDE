@@ -2,6 +2,10 @@ const media='https://saikrishna070304.github.io/e-commerce-store';
 export default {
  async fetch(req,env) {
   const {pathname:path}=new URL(req.url);
+  if(Object.hasOwn(driftMedia,path)){
+    const bytes=Uint8Array.from(atob(driftMedia[path]),c=>c.charCodeAt(0));
+    return new Response(bytes,{headers:{'Content-Type':'image/webp','Cache-Control':'public,max-age=86400'}});
+  }
   if(path.startsWith('/assets/')) return Response.redirect(media+path+'?v=6',302);
   if(path.startsWith("/api/")){
    const headers={"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"};

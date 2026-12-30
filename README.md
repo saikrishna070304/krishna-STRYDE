@@ -2,9 +2,13 @@
 
 [Shop STRYDE](https://saikrishna070304.github.io/e-commerce-store/) · [Fit finder](https://saikrishna070304.github.io/e-commerce-store/#fit) · [Studio](https://saikrishna070304.github.io/e-commerce-store/#studio) · [My account](https://shoooz-run-store.m-saimohan070304.chatgpt.site/#login)
 
-STRYDE is an Indian footwear and apparel storefront. Explore 81 styles in 338 colourways, find shoes for a training routine, or design an original pair. Prices are in Indian rupees. The public checkout currently simulates purchases. It collects no payment and ships no goods.
+STRYDE is an Indian footwear and apparel storefront. Explore 93 styles in 350 colourways, find shoes for a training routine, or design an original pair. Prices are in Indian rupees. The public checkout currently simulates purchases. It collects no payment and ships no goods.
 
 ![STRYDE homepage showing the running collection](screenshots/store.jpg)
+
+## The Drift collection
+
+Choose a trainer from the animated colour selector. Use the arrows or swipe, then select a size before adding it to your bag. The selected palette follows you around the store. The animation control and system reduced-motion setting let you turn movement off.
 
 ## Shopping
 
@@ -46,7 +50,7 @@ The suite exercises search, wishlist links, theme persistence, SVG downloads, si
 | Area | Implementation |
 | --- | --- |
 | Interface | Semantic HTML, responsive CSS, native dialogs, keyboard focus management and reduced-motion preferences |
-| Catalogue | `catalog.js` and `extra.js` provide 88 running, 84 sportstyle, 85 performance and 81 apparel variants. Six colour treatments share an image for each house style. Each SKU has independent stock across sizes. |
+| Catalogue | `catalog.js` and `extra.js` provide 100 running, 84 sportstyle, 85 performance and 81 apparel variants. Six colour treatments share an image for each house style. Each SKU has independent stock across sizes. |
 | Navigation | `main.js` loads ES modules. `script.js` coordinates hash routes, delegated events and bag state. Hash routes work on GitHub Pages without server rewrites. |
 | Discovery | `discover.js` scores preferences, groups styles, compares products and builds product pages. Ride and cushioning labels are estimates based on catalogue descriptions. |
 | Studio | `studio.js` creates the SVG. `model.js` projects a rotating cross-section mesh onto a canvas. |

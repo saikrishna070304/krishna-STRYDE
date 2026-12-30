@@ -16,7 +16,7 @@ let slide = 0,
   size = '';
 let noticeTimer, lastRemoval, undoTimer;
 let discover, guestMode, studio;
-const motion = () => !matchMedia('(prefers-reduced-motion: reduce)').matches;
+const motion = () => !document.documentElement.classList.contains('still') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
 function undoButton() {
   return lastRemoval
     ? '<div class="undo">Item removed <button class="link" data-action="undo">Undo</button></div>'
@@ -82,6 +82,7 @@ function subtotal() {
   return bag.reduce((sum, line) => sum + line.qty * byId(line.id).price, 0);
 }
 function updateIndicators() {
+  window.refreshDrift?.();
   const count = bagCount();
   $('.bag b').textContent = count;
   $('.bag').setAttribute('aria-label', `Shopping bag, ${count} ${count === 1 ? 'item' : 'items'}`);
@@ -102,16 +103,6 @@ function notice(message) {
   $('#status').textContent = message;
   noticeTimer = setTimeout(() => ($('#status').textContent = ''), 2200);
 }
-function showSlide(index) {
-  slide = (index + campaigns.length) % campaigns.length;
-  $$('.campaign').forEach((image, i) => {
-    image.classList.toggle('active', i === slide);
-    image.setAttribute('aria-hidden', i !== slide);
-  });
-  $('.hero-copy').innerHTML = heroText(campaigns[slide]);
-  $('.progress span').textContent = '0' + (slide + 1);
-  $('.track div').style.transform = `translateX(${slide * 100}%)`;
-}
 function route() {
   if (location.hash === '#main') return;
   panel.close();
@@ -127,7 +118,7 @@ function route() {
   const service = ['#login', '#returns', '#payments', '#refunds'].includes(location.hash);
   $('#service').hidden = !service;
   const shopping = section === 'shop';
-  $$('.hero,#trending,#categories,#picks,#recent,#features').forEach(
+  $$('#showcase,#trending,#categories,#picks,#recent,#features').forEach(
     (el) => (el.hidden = shopping || service || custom),
   );
   shop.hidden = !shopping;
@@ -175,6 +166,7 @@ function filterCatalog() {
   if (sort === 'low') filtered.sort((a, b) => a.price - b.price);
   if (sort === 'high') filtered.sort((a, b) => b.price - a.price);
   if (sort === 'new') filtered.sort((a, b) => Number(b.badge === 'New') - Number(a.badge === 'New'));
+  if(!sort&&department==='Running')filtered.sort((a,b)=>Number(b.id.startsWith('drift-'))-Number(a.id.startsWith('drift-')));
   const unique = [
     ...new Map(
       filtered
@@ -373,8 +365,8 @@ const actions = {
     } catch {}
     renderPicks();
   },
-  prev: () => showSlide(slide - 1),
-  next: () => showSlide(slide + 1),
+
+
   menu: () =>
     openPanel(
       'menu',
@@ -513,32 +505,16 @@ window.addEventListener('storage', (e) => {
   if (mode === 'wishlist') showFavorites();
   if (mode === 'bag' || mode === 'checkout') showBag(mode === 'checkout');
 });
-let swipe;
-$('.hero').addEventListener(
-  'touchstart',
-  (e) => {
-    swipe = e.touches[0];
-  },
-  { passive: true },
-);
-$('.hero').addEventListener('touchend', (e) => {
-  if (!swipe) return;
-  const dx = e.changedTouches[0].clientX - swipe.clientX;
-  if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(e.changedTouches[0].clientY - swipe.clientY))
-    showSlide(slide - Math.sign(dx));
-  swipe = null;
-});
-
 function renderStore() {
   readStore();
   $('#header').innerHTML = header();
   $('#contact').innerHTML = footer();
-  $('.hero-bar').innerHTML = heroControls();
+
   $('#trending').innerHTML =
     `<div class="section-heading"><h2>Trending Now</h2><a href="#shop">View All ${icon('arrow')}</a></div>
   <div class="grid">${highlights().map(card).join('')}</div>`;
   $('#categories').innerHTML = categoryTiles();
-  showSlide(0);
+
   updateIndicators();
   route();
   renderPicks();

@@ -1,6 +1,6 @@
 // Cache only the public shell and media. Never retain API responses or auth URLs.
 const prefix = 'stryde-store-';
-const version = prefix + 'v1';
+const version = prefix + 'v3';
 const names = [
   'index.html',
   'styles.css',
@@ -13,7 +13,7 @@ const names = [
   'script.js',
   'account.js',
   'store.js',
-  'main.js',
+  'main.js','drift.js',
   'discover.js',
   'guest.js',
   'studio.js',
@@ -25,7 +25,7 @@ const shell = [
   'assets/inter.ttf',
   'assets/anton.ttf',
   'assets/mark.svg',
-  'assets/race.webp',
+  'assets/drift-ember.webp',
   'assets/run.webp',
   'assets/city.webp',
 ];
