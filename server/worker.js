@@ -4,7 +4,7 @@ export default {
   const {pathname:path}=new URL(req.url);
   if(Object.hasOwn(driftMedia,path)){
     const bytes=Uint8Array.from(atob(driftMedia[path]),c=>c.charCodeAt(0));
-    return new Response(bytes,{headers:{'Content-Type':'image/webp','Cache-Control':'public,max-age=86400'}});
+    return new Response(bytes,{headers:{'Content-Type':path.endsWith('.png')?'image/png':path.endsWith('.woff2')?'font/woff2':path.endsWith('.svg')?'image/svg+xml':'image/webp','Cache-Control':'public,max-age=86400'}});
   }
   if(path.startsWith('/assets/')) return Response.redirect(media+path+'?v=6',302);
   if(path.startsWith("/api/")){

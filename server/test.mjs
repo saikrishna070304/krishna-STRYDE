@@ -109,3 +109,20 @@ for(const state of ['Processing','Refunded']){
 }
 assert.equal(issued,1);
 console.log('Passed: all category counts, distinct colourways, Stripe refund creation and pending-to-completed reconciliation.');
+
+// Check the same pure storefront modules in both the Pages and standalone layouts.
+import {existsSync} from 'node:fs';
+const assetsRoot = new URL(existsSync(new URL('./public/', import.meta.url)) ? './public/' : '../', import.meta.url);
+const {photo, groupStyles, money, searchCatalogue, totals} = await import(new URL('merchandise.js', assetsRoot));
+const house = catalog.filter(item => item.art?.startsWith('line'));
+assert.equal(new Set(house.map(item => photo(item))).size, 288);
+assert.ok(catalog.every(item => existsSync(new URL(photo(item), assetsRoot))));
+assert.equal(groupStyles(catalog).size, 93);
+assert.equal(money(1099900), '₹10,999');
+assert.equal(searchCatalogue(catalog, 'Aero Drift', []).matches.length, 1);
+assert.deepEqual(totals([line], () => p), {count: 2, subtotal: p.price * 2});
+const {arcMesh} = await import(new URL('geometry.js', assetsRoot));
+const {vertices, indices} = arcMesh();
+assert.ok(vertices.length && vertices.length % 7 === 0 && vertices.every(Number.isFinite));
+assert.ok(indices.length && indices.length % 3 === 0 && indices.every(i => i < vertices.length / 7));
+console.log('Product imagery, search, pricing and 3D geometry passed.');

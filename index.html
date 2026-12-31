@@ -24,21 +24,23 @@
         document.documentElement.dataset.theme = localStorage.getItem('stryde:theme') || 'light';
       } catch {}
     </script>
-    <link rel="icon" href="assets/mark.svg" />
-    <link rel="preload" as="font" type="font/ttf" href="assets/inter.ttf" crossorigin />
-    <link rel="preload" as="font" type="font/ttf" href="assets/anton.ttf" crossorigin />
-    <link rel="stylesheet" href="styles.css?v=7" />
-    <script src="catalog.js?v=7" defer></script>
-    <script src="extra.js?v=7" defer></script>
-    <script src="components.js?v=7" defer></script>
-    <link rel="stylesheet" href="store.css?v=7" />
-    <script src="store.js?v=7" defer></script>
-    <link rel="stylesheet" href="account.css?v=7" />
-    <script src="account.js?v=7" defer></script>
-    <link rel="stylesheet" href="stryde.css?v=7" />
-    <script src="script.js?v=7" defer></script>
-    <script src="drift.js?v=7" defer></script>
-    <script type="module" src="main.js?v=7"></script>
+    <link rel="icon" href="assets/stride.svg" />
+    <link rel="preload" as="font" type="font/woff2" href="assets/inter.woff2" crossorigin />
+    <link rel="preload" as="image" href="assets/drift-start.webp" fetchpriority="high" />
+    <link rel="modulepreload" href="drift.js?v=8" />
+    <link rel="modulepreload" href="merchandise.js?v=8" />
+    <link rel="stylesheet" href="styles.css?v=8" />
+    <script src="catalog.js?v=8" defer></script>
+    <script src="extra.js?v=8" defer></script>
+    <script src="components.js?v=8" defer></script>
+    <link rel="stylesheet" href="store.css?v=8" />
+    <script src="store.js?v=8" defer></script>
+    <link rel="stylesheet" href="account.css?v=8" />
+    <script src="account.js?v=8" defer></script>
+    <link rel="stylesheet" href="stryde.css?v=8" />
+    <script src="script.js?v=8" defer></script>
+
+    <script type="module" src="main.js?v=8"></script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -62,8 +64,8 @@
     </div>
     <header id="header"></header>
     <main id="main" tabindex="-1">
-      <section id="showcase" aria-label="Drift running shoes"></section>
-      <template id="drift-template"><style>
+      <section id="showcase" aria-label="Drift running shoes">
+      <template id="drift-template" shadowrootmode="open"><style>
 
 /* theme colours: registered so they interpolate when the colourway (and its theme) changes */
 
@@ -254,33 +256,40 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
  .ship{font-size:15px;padding:9px}.act{font-size:max(12px,calc(14 * var(--u)))}.key{display:none}.act{padding:12px 3px}.a-bag{background:var(--esp);color:white;border-radius:30px;padding:12px}
  .giant{font-size:calc(73 * var(--u) * var(--gk,1))}
 }
+@keyframes loft{50%{transform:translateY(-2%)}}
+.shoeFloat{transition:rotate .28s ease}
+:host(:not(.paused)) .shoeFloat{animation:loft 4.2s ease-in-out infinite}
+:host(.paused) *{transition:none!important}
+@media(prefers-reduced-motion:reduce){.shoeFloat{animation:none!important}}
+:host([hidden]){display:none!important}
+#shoeWrap{height:calc(var(--sw) / 1.13)}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <symbol id="hexS" viewBox="0 0 100 112"><path d="M50 5 L93 30 L93 82 L50 107 L7 82 L7 30 Z" fill="#fff" stroke="#3A1D0E" stroke-width="8" stroke-linejoin="round"/></symbol>
   </defs>
 </svg>
-<main class="stage pre" id="stage">
+<main class="stage" id="stage">
   <div class="acct tl px" data-d="8">
     <span class="hex"><svg class="hx"><use href="#hexS"/></svg><span class="av" id="avatar"></span></span>
     <div><div class="lbl">STRYDE</div><div class="num">Drift Series</div></div>
-    <span class="gold">01 — 12</span>
+    <span class="gold">S / 12</span>
   </div>
 
   <div class="prod tr px" data-d="8">
     <div class="cat">SNEAKERS</div>
     <div class="plist">
       <div class="row head"><span class="hex"><svg class="hx"><use href="#hexS"/></svg><b class="sw"><span id="modelNum">06</span></b></span><div><div class="t"><span class="sw"><span id="modelName">Aero Drift</span></span></div><div class="s">RUNNING · <span class="sw"><span id="cwName">EMBER</span></span></div></div></div>
-      <div class="row f"><span class="hex"><svg class="hx"><use href="#hexS"/></svg><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .6-7.96A5.5 5.5 0 0 0 7.1 9.1 4.5 4.5 0 0 0 7 18z"/></svg></span><div><div class="t">Plushfoam sole</div><div class="s">CUSHION</div></div></div>
+      <div class="row f"><span class="hex"><svg class="hx"><use href="#hexS"/></svg><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .6-7.96A5.5 5.5 0 0 0 7.1 9.1 4.5 4.5 0 0 0 7 18z"/></svg></span><div><div class="t">Sculpted foam</div><div class="s">CUSHION</div></div></div>
       <div class="row f"><span class="hex"><svg class="hx"><use href="#hexS"/></svg><svg class="ico" viewBox="0 0 24 24" fill="currentColor"><g><circle cx="6" cy="6" r="1.6"/><circle cx="12" cy="6" r="1.6"/><circle cx="18" cy="6" r="1.6"/><circle cx="9" cy="9" r="1.6"/><circle cx="15" cy="9" r="1.6"/><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/><circle cx="9" cy="15" r="1.6"/><circle cx="15" cy="15" r="1.6"/><circle cx="6" cy="18" r="1.6"/><circle cx="12" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/></g></svg></span><div><div class="t">Breathable knit</div><div class="s">UPPER</div></div></div>
       <div class="row f"><span class="hex"><svg class="hx"><use href="#hexS"/></svg><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z" fill="currentColor"/><path d="M5 19l8-8" stroke="#fff"/></svg></span><div><div class="t">Lace-up fit</div><div class="s">FIT</div></div></div>
     </div>
   </div>
 
   <div class="hero">
-    <div role="heading" aria-level="1" class="giant c px" id="giant" aria-label="Aero Drift" data-d="14"></div>
+    <div role="heading" aria-level="1" class="giant c px" id="giant" aria-label="Aero Drift" data-d="14"><span class="w">Aero</span><span class="sp"></span><span class="w">Drift</span></div>
     <div class="shadow c" id="shadow"></div>
-    <div class="shoeWrap c" id="shoeWrap"><div class="shoeFloat" id="shoeFloat"></div></div>
+    <div class="shoeWrap c" id="shoeWrap"><div class="shoeFloat" id="shoeFloat"><div class="shoe" id="first-pair"><img alt="Aero Drift in Ember" src="assets/drift-start.webp" style="width:100%;height:100%;object-fit:contain" fetchpriority="high"></div></div></div>
   </div>
 
   <div class="sel c px" data-d="5" role="group" aria-label="Colourways">
@@ -295,11 +304,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 <div class="acts">
     <button class="act a-size bl px" data-d="6"><span class="key">X</span>Size guide</button>
     <button class="act a-wish bc px" data-d="6"><span class="key">Y</span><span id="wishText">Wishlist</span></button>
-    <button class="act a-bag br px" data-d="6" id="bagBtn"><span class="key" id="bagKey">B<span class="badge" id="badge">0</span></span><span id="cost">Choose size</span></button>
+    <button class="act a-bag br px" data-d="6" id="bagBtn"><span class="key" id="bagKey">B<span class="badge" id="badge" hidden>0</span></span><span id="cost">Add to bag · ₹7,499</span></button>
   </div>
 </main>
 
-</template>
+</template></section>
       <section id="trending" class="section">
         <div class="skeleton" aria-label="Loading collection"></div>
       </section>

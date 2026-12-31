@@ -5,7 +5,7 @@ const serviceTitles = {
   refunds: 'Refunds',
 };
 function swatches(p) {
-  const variants = products.filter((v) => v.name === p.name);
+  const variants = catalogue.get(p.name) || [p];
   if (variants.length < 2) return '';
   return `<div class="choices">${variants.map((v) => `<button data-swatch="${v.id}" title="${v.color}" aria-label="Show ${v.name} in ${v.color}" aria-pressed="${v.id === p.id}"><img loading="lazy" src="${photo(v)}" alt=""></button>`).join('')}</div>`;
 }

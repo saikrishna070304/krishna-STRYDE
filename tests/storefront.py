@@ -61,7 +61,10 @@ def exercise(browser, width):
     assert 'SAK' in svg and '#c2f636' in svg
     click('#model-toggle')
     expect(locate('canvas')).to_be_visible()
-    locate('#rotation input').press('ArrowRight')
+    locate('#rotation input').first.press('ArrowRight')
+    expect(locate('#rotation input').first).to_have_value('25')
+    click('#rotation button')
+    expect(locate('#rotation input').first).to_have_value('24')
     page.reload()
     click('[data-load="0"]')
     expect(locate('#signature')).to_have_value('SAK')

@@ -1,5 +1,5 @@
-import { heading } from './discover.js';
-import { renderModel } from './model.js';
+import { heading } from './discover.js?v=8';
+import { mountViewer } from './viewer.js?v=8';
 
 const palette = {
   Vermilion: '#ff4525',
@@ -18,7 +18,8 @@ let design = { ...base },
   part = 'upper',
   saved = [],
   model = false,
-  angle = 25;
+  angle = 24,
+  repaint;
 try {
   saved =
     JSON.parse(localStorage.getItem(key))
@@ -72,10 +73,13 @@ export function shoe(d = base, id = 'shoe') {
 function paint() {
   const stage = $('#drawing');
   if (model) {
-    stage.innerHTML =
-      '<canvas width="1100" height="660" aria-label="Rotating 3D sketch of your colourway"></canvas>';
-    renderModel($('canvas', stage), values(design), angle);
-  } else stage.innerHTML = shoe(design);
+    if (!stage.querySelector('canvas')) repaint = mountViewer(stage, $('#rotation'));
+    repaint(values(design));
+  } else {
+    repaint = null;
+    stage.innerHTML = shoe(design);
+    $('#rotation').oninput = null;
+  }
   $('#rotation').hidden = !model;
   $('#signature').disabled = model;
   $('#model-toggle').textContent = model ? 'Back to design' : 'Rotate in 3D';
@@ -115,11 +119,14 @@ export function studio() {
     heading('Custom series / 01', 'STRYDE Studio') +
     `<div class="designer">
   <div class="workbench"><span>ARC 01 &nbsp; / &nbsp; CONCEPT</span><div id="drawing"></div>
-    <label id="rotation" hidden>Rotate <input type="range" min="-180" max="180" value="${angle}" aria-label="Rotate model"></label>
+    <div id="rotation" hidden><label>Turn <input type="range" min="-180" max="180" value="${angle}" aria-label="Rotate model"></label>
+    <label>Tilt <input type="range" min="-85" max="85" value="17"></label>
+    <label>Zoom <input type="range" min="75" max="175" value="100"></label>
+    <button class="link" type="button">Reset view</button></div>
     <button class="link" id="model-toggle">Rotate in 3D</button></div>
   <div class="custom"><h2>Make it yours</h2><div id="parts"></div><b id="finish" aria-live="polite"></b>
     <div id="shades"></div><label>Heel initials <input id="signature" maxlength="3" placeholder="ABC" value="${design.initials}" autocomplete="off"></label>
-    <small>Up to three letters or numbers. The 3D sketch previews your colours. The SVG includes all details.</small>
+    <small>Up to three letters or numbers. Drag the 3D view to inspect the colours. Heel lettering appears in the flat design and SVG.</small>
     <button id="save-design" class="pill dark">Save design ${icon('plus')}</button>
     <div class="card-foot"><button id="download" class="link">Download SVG</button><button id="factory" class="link">Reset colours</button></div>
   </div></div><h2 class="saved-title">My designs</h2><div id="saved"></div>`;
@@ -142,10 +149,6 @@ export function studio() {
   $('#model-toggle').onclick = () => {
     model = !model;
     paint();
-  };
-  $('#rotation input').oninput = (e) => {
-    angle = Number(e.target.value);
-    renderModel($('#drawing canvas'), values(design), angle);
   };
   $('#signature').oninput = (e) => {
     design.initials = e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');

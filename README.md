@@ -14,11 +14,13 @@ Choose a trainer from the animated colour selector. Use the arrows or swipe, the
 
 - **Find your fit** filters by budget, size and availability, then ranks three distinct styles by activity, preferred ride and colour. Each result explains the match. The score measures preferences, and the size chart gives an approximate starting point.
 - **Compare** puts up to four variants side by side. Each product has a direct link, zoom, a detail view and an alternate photo when available.
-- **Studio** lets you colour an Arc trainer, add initials, rotate a 3D sketch, save up to eight designs on this device and download a detailed SVG. Designs are independent of the stock catalogue.
+- **Studio** lets you colour an Arc trainer, add initials, rotate, tilt and zoom a 3D model, save up to eight designs on this device and download a detailed SVG. Heel lettering appears on the flat view and SVG. Designs are independent of the stock catalogue.
 - **Wishlist** shares only product IDs in a URL fragment. Your bag, recent views, saved designs and theme stay in your browser.
 - **Guest access** includes one sample delivery. Place an order, open order history and advance delivery with the simulation controls. Request a return, check refund progress and view receipts under Payment history. The sample dashboard combines illustrative sales with local orders. Reset guest data from the account menu to clear local shopping activity.
 
 ![Custom trainer with adjustable colour and heel lettering](screenshots/studio.jpg)
+
+![Arc trainer in the interactive 3D viewer](screenshots/arc.jpg)
 
 ## Local development
 
@@ -50,10 +52,10 @@ The suite exercises search, wishlist links, theme persistence, SVG downloads, si
 | Area | Implementation |
 | --- | --- |
 | Interface | Semantic HTML, responsive CSS, native dialogs, keyboard focus management and reduced-motion preferences |
-| Catalogue | `catalog.js` and `extra.js` provide 100 running, 84 sportstyle, 85 performance and 81 apparel variants. Six colour treatments share an image for each house style. Each SKU has independent stock across sizes. |
-| Navigation | `main.js` loads ES modules. `script.js` coordinates hash routes, delegated events and bag state. Hash routes work on GitHub Pages without server rewrites. |
+| Catalogue | `catalog.js` and `extra.js` provide 100 running, 84 sportstyle, 85 performance and 81 apparel variants. Each of the 288 house variants has a separate image. Each SKU has independent stock across sizes. |
+| Navigation | `main.js` loads ES modules including the animated selector in `drift.js` and shared pricing, image selection, grouping and search in `merchandise.js`. `script.js` coordinates hash routes, delegated events and bag state. Hash routes work on GitHub Pages without server rewrites. |
 | Discovery | `discover.js` scores preferences, groups styles, compares products and builds product pages. Ride and cushioning labels are estimates based on catalogue descriptions. |
-| Studio | `studio.js` creates the SVG. `model.js` projects a rotating cross-section mesh onto a canvas. |
+| Studio | `studio.js` creates the SVG. `geometry.js` builds the shoe mesh and `viewer.js` renders it in WebGL. `model.js` provides a rotating canvas view when WebGL is unavailable. |
 | Accounts | `guest.js` keeps guest orders in local storage. `store.js` and `account.js` handle authenticated requests and order pages. |
 | Offline browsing | `sw.js` caches the public interface and visited media over HTTPS. Signed-in activity and current inventory require a connection. Account and payment responses are excluded. |
 | Server | `worker.js` routes requests. `backend.js` and `returns.js` use a D1 database, server-verified identities and integer amounts in paise. `local.mjs` supplies the SQLite adapter for development. |
@@ -74,4 +76,4 @@ Review merchandise, prices, asset rights, tax, shipping, privacy and returns bef
 
 ## Credits
 
-ASICS shoe photographs use the numeric SKU identifiers in the filenames. Product marks belong to their respective owners. Category photography comes from the original storefront. Campaign banners, apparel and house product images include AI-generated illustrations. Inter and Anton licence files are included in `assets/`.
+ASICS shoe photographs use the numeric SKU identifiers in the filenames. Product marks belong to their respective owners. Category photography comes from the original storefront. Campaign banners, apparel and house product images include AI-generated renders. Panel, material and trim details can vary between colours. Inter and Anton licence files are included in `assets/`.

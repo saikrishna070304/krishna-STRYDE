@@ -11,10 +11,9 @@ for(const p of goods) for(const suffix of p.art||p.apparel?['']:['','_LT']) {
  if(!fs.existsSync('../assets/'+(p.art||p.id)+suffix+'.webp')) throw Error(p.id);
 }
 const driftMedia={};
-for(const p of goods.filter(p=>p.id.startsWith('drift-'))){
- const file='/assets/'+p.id+'.webp';
- driftMedia[file]=fs.readFileSync('../'+file.slice(1),'base64');
-}
+const packaged = fs.readdirSync('../assets').filter(name=>/^(icon(192|512)\.png|drift-|line[0-3]-\d+-\d\.webp|stride\.svg|inter\.woff2)/.test(name));
+for(const name of packaged)driftMedia['/assets/'+name]=fs.readFileSync('../assets/'+name,'base64');
+for(const p of goods)if(p.art?.startsWith('line')&&p.tone&&!packaged.includes(p.art+'-'+p.tone+'.webp'))throw Error('Missing image '+p.id);
 const out = 'dist/server/';
 fs.mkdirSync(out,{recursive:true});
 fs.mkdirSync('dist/.openai',{recursive:true});

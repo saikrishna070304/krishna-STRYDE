@@ -161,8 +161,3 @@ style(
 
 const byId = (id) => products.find((p) => p.id === id);
 const featured = ['1201A019_108', '1011B547_001', '1013A123_600', '1011B440_100'].map(byId);
-const campaigns = [
-  { id: '1013A123_600', heading: 'Built for <br>speed', label: 'New arrival' },
-  { id: '1201A019_108', heading: 'City in <br>motion', label: 'Sportstyle' },
-  { id: '1011B547_021', heading: 'Go <br>further', label: 'Daily running' },
-];

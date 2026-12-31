@@ -18,16 +18,10 @@ const paths = {
 function icon(name) {
   return `<svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${paths[name]}</svg>`;
 }
-const logo = `<a class="brand" href="#home" aria-label="STRYDE home"><img src="assets/mark.svg" width="36" height="26" alt=""><span>STRYDE</span></a>`;
+const logo = `<a class="brand" href="#home" aria-label="STRYDE home"><img src="assets/stride.svg" width="36" height="26" alt=""><span>STRYDE</span></a>`;
 const navigation =
   `<a href="#shop">Shop All</a>` + departments.map((d) => `<a href="#shop/${d}">${d}</a>`).join('');
-const money = (amount, currency = 'inr') =>
-  new Intl.NumberFormat('en-IN', {
-    style: 'currency',
-    currency,
-    minimumFractionDigits: amount % 100 ? 2 : 0,
-    maximumFractionDigits: 2,
-  }).format(amount / 100);
+let money, photo, catalogue;
 function action(name, label, symbol, extra = '') {
   return `<button type="button" class="icon ${name}" data-action="${name}" aria-label="${label}">${icon(symbol)}${extra}</button>`;
 }
@@ -48,19 +42,6 @@ function footer() {
     <a href="#fit">Find your fit</a><a href="#studio">STRYDE Studio</a><a href="#compare">Compare</a></div></div>
     <div class="legal"><span>© ${new Date().getFullYear()} STRYDE</span><span><span id="store-mode">INR</span></span></div>`;
 }
-function heroText(slide) {
-  const p = byId(slide.id);
-  if (!p)
-    return `<div class="eyebrow">STRYDE</div><h1>${slide.heading}<span>.</span></h1><a class="pill" href="#shop">Shop All</a>`;
-  return `<div class="eyebrow">${slide.label}</div>
-    <h1>${slide.heading}<span>.</span></h1>
-    <p>${p.brand} ${p.name}</p>
-    <button class="pill" data-product="${p.id}">Shop Now ${icon('arrow')}</button>`;
-}
-function heroControls() {
-  return `<div class="progress"><span>01</span><div class="track"><div></div></div>03</div>
-    <div class="controls">${action('prev', 'Previous slide', 'back')}${action('next', 'Next slide', 'arrow')}</div>`;
-}
 function categoryTiles() {
   return `<h2>Shop by Category</h2><div class="tiles">${departments
     .map(
@@ -69,10 +50,6 @@ function categoryTiles() {
     )
     .join('')}</div>`;
 }
-function photo(p, alternate = false) {
-  if (p.art) return `assets/${p.art}.webp#tone${p.tone}`;
-  return `assets/${p.image || p.id}${alternate || p.apparel ? '' : '_LT'}.webp`;
-}
 function heart(p) {
   return `<button data-favorite="${p.id}" class="icon favorite" aria-pressed="${favorites.includes(p.id)}" aria-label="Save ${p.name} in ${p.color} to wishlist">${icon('heart')}</button>`;
 }
@@ -80,7 +57,7 @@ function card(p) {
   return `<article class="card"><button class="card-link" data-product="${p.id}">
     <span class="cover ${p.apparel ? 'clothing' : ''}">
     ${p.stock === 0 ? '<span class="tag">Sold out</span>' : p.badge ? `<span class="tag">${p.badge}</span>` : ''}
-    <img loading="lazy" src="${photo(p)}" alt="${p.color}">
+    <img loading="lazy" src="${photo(p)}" fetchpriority="low" alt="${p.color}">
     ${p.art || p.apparel ? '' : `<img class="alternate" loading="lazy" src="${photo(p, true)}" alt="">`}
     <span class="quick">Quick view ${icon('plus')}</span></span>
     <span class="caption"><strong>${p.name}</strong><span>${money(p.price)}</span></span>
@@ -101,7 +78,7 @@ function empty(message, symbol) {
   return `<div class="empty">${icon(symbol)}<p>${message}</p><a class="pill dark" href="#shop">Shop All ${icon('arrow')}</a></div>`;
 }
 function productView(p, returnTo) {
-  const variants = products.filter((other) => other.name === p.name);
+  const variants = catalogue.get(p.name) || [p];
   return `<div class="product-nav">${returnTo ? action('return', 'Go back', 'back') : ''}${action('close', 'Close', 'close')}</div>
     <div class="product-grid">
     <div class="gallery">

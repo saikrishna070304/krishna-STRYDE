@@ -46,7 +46,11 @@ function panelMessage(message) {
   alert.textContent = message;
 }
 function highlights() {
-  const pool = [...['ember','glacier','volt','rose'].map(key=>byId('drift-'+key)),...featured.map((p) => byId(p.id)), ...products].filter(Boolean);
+  const pool = [
+    ...['ember', 'glacier', 'volt', 'rose'].map((key) => byId('drift-' + key)),
+    ...featured.map((p) => byId(p.id)),
+    ...products,
+  ].filter(Boolean);
   return [...new Set(pool)].slice(0, 4);
 }
 async function loadProducts() {
@@ -63,7 +67,9 @@ async function loadProducts() {
       color: esc(p.color),
     })),
   );
-  available = true;window.refreshDrift?.();
+  catalogue = merch.groupStyles(products);
+  available = true;
+  window.refreshDrift?.();
 }
 async function refreshUser() {
   if (me?.guest) return;
@@ -200,16 +206,13 @@ async function launchStore() {
       favorites = favorites.filter(byId);
       if (!panel.open && !shop.hidden && !shop.contains(document.activeElement)) filterCatalog();
       if (!panel.open && location.hash.startsWith('#product/') && !$('.detail-page')) route();
-      if (
-        !panel.open &&
-        !current &&
-        !query &&
-        !window.scrollY &&
-        !document.querySelector('input:focus,select:focus') &&
-        ['', '#home'].includes(location.hash) &&
-        slide === 0
-      )
-        renderStore();
+      if (!panel.open && $('#trending .grid') && ['', '#home'].includes(location.hash)) {
+        const next = highlights();
+        if (next.some((p, i) => $$('#trending .card-link')[i]?.dataset.product !== p.id)) {
+          $('#trending .grid').innerHTML = next.map(card).join('');
+        }
+        updateIndicators();
+      }
       pageLabels();
     })
     .catch(() => {});

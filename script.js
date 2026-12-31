@@ -7,16 +7,17 @@ const storageKey = 'shoooz:store-v2';
 let bag = [],
   favorites = [],
   express = false;
-let slide = 0,
-  department = '',
+let department = '',
   mode = '',
   returnTo = '',
   query = '',
   current = null,
   size = '';
 let noticeTimer, lastRemoval, undoTimer;
-let discover, guestMode, studio;
-const motion = () => !document.documentElement.classList.contains('still') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+let discover, guestMode, studio, merch;
+const motion = () =>
+  !document.documentElement.classList.contains('still') &&
+  !matchMedia('(prefers-reduced-motion: reduce)').matches;
 function undoButton() {
   return lastRemoval
     ? '<div class="undo">Item removed <button class="link" data-action="undo">Undo</button></div>'
@@ -79,7 +80,7 @@ function bagCount() {
   return bag.reduce((sum, line) => sum + line.qty, 0);
 }
 function subtotal() {
-  return bag.reduce((sum, line) => sum + line.qty * byId(line.id).price, 0);
+  return merch.totals(bag, byId).subtotal;
 }
 function updateIndicators() {
   window.refreshDrift?.();
@@ -142,7 +143,7 @@ function route() {
   } else {
     document.title = 'STRYDE — Running, Sportstyle & Performance';
     if (location.hash === '#cart') showBag();
-    renderPicks();
+    if ($('#picks').childElementCount) renderPicks();
   }
   window.scrollTo({ top: 0, behavior: 'instant' });
   if (['#contact', '#categories', '#trending'].includes(location.hash))
@@ -166,15 +167,9 @@ function filterCatalog() {
   if (sort === 'low') filtered.sort((a, b) => a.price - b.price);
   if (sort === 'high') filtered.sort((a, b) => b.price - a.price);
   if (sort === 'new') filtered.sort((a, b) => Number(b.badge === 'New') - Number(a.badge === 'New'));
-  if(!sort&&department==='Running')filtered.sort((a,b)=>Number(b.id.startsWith('drift-'))-Number(a.id.startsWith('drift-')));
-  const unique = [
-    ...new Map(
-      filtered
-        .slice()
-        .reverse()
-        .map((p) => [p.name, p]),
-    ).values(),
-  ].reverse();
+  if (!sort && department === 'Running')
+    filtered.sort((a, b) => Number(b.id.startsWith('drift-')) - Number(a.id.startsWith('drift-')));
+  const unique = [...merch.groupStyles(filtered).values()].map((group) => group[0]);
   $('.result-count').textContent = `${unique.length} styles · ${filtered.length} variants`;
   $('.grid', shop).innerHTML =
     unique.map(card).join('') ||
@@ -224,23 +219,7 @@ function showSearch(restore = false) {
   searchResults();
 }
 function searchResults() {
-  const normalized = (value) => value.toLowerCase().replace(/[^a-z0-9]/g, '');
-  const terms = query.trim().split(/\s+/).map(normalized);
-  const matches = query.trim()
-    ? products.filter((p) => {
-        const text = normalized(
-          [
-            p.brand,
-            p.name,
-            p.department,
-            p.color,
-            p.badge,
-            p.apparel ? 'clothing' : 'shoes sneakers',
-          ].join(' '),
-        );
-        return terms.every((term) => text.includes(term));
-      })
-    : highlights();
+  const { terms, matches } = merch.searchCatalogue(products, query, highlights());
   $('h3', panel).textContent = !query.trim()
     ? 'Trending now'
     : `${matches.length} ${matches.length === 1 ? 'result' : 'results'}`;
@@ -365,7 +344,6 @@ const actions = {
     } catch {}
     renderPicks();
   },
-
 
   menu: () =>
     openPanel(
@@ -505,19 +483,19 @@ window.addEventListener('storage', (e) => {
   if (mode === 'wishlist') showFavorites();
   if (mode === 'bag' || mode === 'checkout') showBag(mode === 'checkout');
 });
+function renderTrending() {
+  $('#trending').innerHTML =
+    `<div class="section-heading"><h2>Trending Now</h2><a href="#shop">View All ${icon('arrow')}</a></div>
+  <div class="grid">${highlights().map(card).join('')}</div>`;
+}
 function renderStore() {
   readStore();
   $('#header').innerHTML = header();
   $('#contact').innerHTML = footer();
 
-  $('#trending').innerHTML =
-    `<div class="section-heading"><h2>Trending Now</h2><a href="#shop">View All ${icon('arrow')}</a></div>
-  <div class="grid">${highlights().map(card).join('')}</div>`;
-  $('#categories').innerHTML = categoryTiles();
-
+  if ($('#trending .grid')) renderTrending();
   updateIndicators();
   route();
-  renderPicks();
 }
 
 // A populated search field can swallow Escape before the dialog handles it.

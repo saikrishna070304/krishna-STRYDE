@@ -1,6 +1,6 @@
 // Cache only the public shell and media. Never retain API responses or auth URLs.
 const prefix = 'stryde-store-';
-const version = prefix + 'v3';
+const version = prefix + 'v4';
 const names = [
   'index.html',
   'styles.css',
@@ -13,22 +13,18 @@ const names = [
   'script.js',
   'account.js',
   'store.js',
-  'main.js','drift.js',
+  'main.js',
+  'drift.js',
   'discover.js',
   'guest.js',
   'studio.js',
+  'geometry.js',
+  'viewer.js',
+  'merchandise.js',
   'model.js',
   'manifest.webmanifest',
 ];
-const shell = [
-  ...names,
-  'assets/inter.ttf',
-  'assets/anton.ttf',
-  'assets/mark.svg',
-  'assets/drift-ember.webp',
-  'assets/run.webp',
-  'assets/city.webp',
-];
+const shell = [...names, 'assets/inter.woff2', 'assets/stride.svg', 'assets/drift-start.webp'];
 const scope = self.registration.scope;
 self.addEventListener('install', (event) =>
   event.waitUntil(caches.open(version).then((cache) => cache.addAll(shell))),
@@ -62,7 +58,7 @@ self.addEventListener('fetch', (event) => {
       } catch {
         return (
           local ||
-          (request.destination === 'image' ? await cache.match('assets/mark.svg') : Response.error())
+          (request.destination === 'image' ? await cache.match('assets/stride.svg') : Response.error())
         );
       }
     })(),
