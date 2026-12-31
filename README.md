@@ -1,6 +1,6 @@
 # STRYDE
 
-[Shop STRYDE](https://saikrishna070304.github.io/e-commerce-store/) · [Fit finder](https://saikrishna070304.github.io/e-commerce-store/#fit) · [Studio](https://saikrishna070304.github.io/e-commerce-store/#studio) · [My account](https://shoooz-run-store.m-saimohan070304.chatgpt.site/#login)
+[Shop STRYDE](https://saikrishna070304.github.io/krishna-STRYDE/) · [Fit finder](https://saikrishna070304.github.io/e-commerce-store/#fit) · [Studio](https://saikrishna070304.github.io/e-commerce-store/#studio) · [My account](https://shoooz-run-store.m-saimohan070304.chatgpt.site/#login)
 
 STRYDE is an Indian footwear and apparel storefront. Explore 93 styles in 350 colourways, find shoes for a training routine, or design an original pair. Prices are in Indian rupees. The public checkout currently simulates purchases. It collects no payment and ships no goods.
 
