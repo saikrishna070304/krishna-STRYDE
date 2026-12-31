@@ -1,0 +1,28 @@
+name: STRYDE quality
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  storefront:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm test --prefix server
+      - run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+          npm install --prefix /tmp/quality axe-core@4 lighthouse@12
+      - run: |
+          EPHEMERAL=1 npm start --prefix server &
+          curl --retry 15 --retry-delay 1 --retry-connrefused -fsS http://127.0.0.1:4173/ -o /dev/null
+          python tests/storefront.py
+          AXE_PATH=/tmp/quality/node_modules/axe-core/axe.min.js python tests/quality.py
+          /tmp/quality/node_modules/.bin/lighthouse http://127.0.0.1:4173/ --chrome-flags="--headless --no-sandbox" --output html --output-path=./lighthouse.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse
+          path: lighthouse.html
