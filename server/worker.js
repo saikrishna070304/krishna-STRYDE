@@ -1,4 +1,4 @@
-const media='https://saikrishna070304.github.io/e-commerce-store';
+const media='https://saikrishna070304.github.io/krishna-STRYDE';
 export default {
  async fetch(req,env) {
   const {pathname:path}=new URL(req.url);

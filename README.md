@@ -1,6 +1,6 @@
 # STRYDE
 
-[Shop STRYDE](https://saikrishna070304.github.io/krishna-STRYDE/) · [Fit finder](https://saikrishna070304.github.io/e-commerce-store/#fit) · [Studio](https://saikrishna070304.github.io/e-commerce-store/#studio) · [My account](https://shoooz-run-store.m-saimohan070304.chatgpt.site/#login)
+[Shop STRYDE](https://saikrishna070304.github.io/krishna-STRYDE/) · [Fit finder](https://saikrishna070304.github.io/krishna-STRYDE/#fit) · [Studio](https://saikrishna070304.github.io/krishna-STRYDE/#studio) · [My account](https://shoooz-run-store.m-saimohan070304.chatgpt.site/#login)
 
 STRYDE is an Indian footwear and apparel storefront. Explore 93 styles in 350 colourways, find shoes for a training routine, or design an original pair. Prices are in Indian rupees. The public checkout currently simulates purchases. It collects no payment and ships no goods.
 
@@ -12,11 +12,11 @@ Choose a trainer from the animated colour selector. Use the arrows or swipe, the
 
 ## Product galleries
 
-[Inspect the GEL-Nimbus 25](https://saikrishna070304.github.io/e-commerce-store/#product/1011B547_001) from seven angles. Select a thumbnail, swipe or use the arrow keys. Select the image to zoom. Forty ASICS colourways have seven photos each. The grey and orange GEL-Lyte III OG has two profiles.
+[Inspect the GEL-Nimbus 25](https://saikrishna070304.github.io/krishna-STRYDE/#product/1011B547_001) from seven angles. Select a thumbnail, swipe or use the arrow keys. Select the image to zoom. Forty ASICS colourways have seven photos each. The grey and orange GEL-Lyte III OG has two profiles.
 
 ![GEL-Nimbus 25 heel and angle selector](screenshots/gallery.jpg)
 
-[Turn the Block High in 3D](https://saikrishna070304.github.io/e-commerce-store/#product/sz-1-4-1/3d). Open **3D view** on any STRYDE shoe card. Drag the shoe, use arrow keys or move the sliders. Switch colourways, reset the view or select **Show image** to return to the product render. The viewer uses ten parametric shape families across 48 styles and 228 colourways. These are illustrative models. Shape, trim and colours are approximate. Devices without WebGL get a simpler rotating view.
+[Turn the Block High in 3D](https://saikrishna070304.github.io/krishna-STRYDE/#product/sz-1-4-1/3d). Open **3D view** on any STRYDE shoe card. Drag the shoe, use arrow keys or move the sliders. Switch colourways, reset the view or select **Show image** to return to the product render. The viewer uses ten parametric shape families across 48 styles and 228 colourways. These are illustrative models. Shape, trim and colours are approximate. Devices without WebGL get a simpler rotating view.
 
 ![STRYDE Block High in Ocean Blue](screenshots/block-high.jpg)
 
