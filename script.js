@@ -318,7 +318,7 @@ function addItem() {
   const start = origin?.getBoundingClientRect();
   persist();
   showBag();
-  if (start && motion()) {
+  if (start?.width && motion()) {
     const ghost = origin.cloneNode();
     ghost.removeAttribute('id');
     ghost.className = 'fly';
@@ -419,7 +419,9 @@ document.addEventListener('click', (event) => {
     $('.error', panel).textContent = '';
   }
   if (data.side) {
-    $('#product-photo').src = photo(current, data.side === '1');
+    const view = merch.galleryImages(current)[Number(data.side)];
+    $('#product-photo').src = view.src;
+    $('#product-photo').alt = current.name + ' in ' + current.color + ', ' + view.label;
     $$('[data-side]').forEach((b) => b.setAttribute('aria-pressed', b === button));
   }
   if (data.change) updateLine(data);

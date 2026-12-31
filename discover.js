@@ -1,3 +1,4 @@
+import { mountGallery } from './gallery.js?v=9';
 // Every match can be explained from the catalogue. These are editorial
 // attributes, not measured performance claims or a medical fit assessment.
 const comfortTypes = ['Soft', 'Balanced', 'Responsive'];
@@ -168,9 +169,7 @@ function detail(id) {
   const variants = products.filter((x) => x.name === p.name);
   const { comfort, terrain } = profile(p);
   root.innerHTML = `<div class="breadcrumb"><a href="#shop">Shop</a> / <a href="#shop/${p.department}">${p.department}</a> / ${p.name}</div>
-    <div class="detail-page"><div class="photo-well"><button data-zoom aria-label="Zoom product image" aria-pressed="false"><img src="${photo(p)}" alt="${p.name} in ${p.color}"></button>
-      <div class="angles"><button data-angle="0" aria-pressed="true">Side</button>${!p.apparel && !p.art ? '<button data-angle="1" aria-pressed="false">Alternate</button>' : ''}<button data-angle="2" aria-pressed="false">Detail</button></div>
-    </div><div class="detail-info"><div class="eyebrow">${p.brand} / ${p.department}</div><h1>${p.name}</h1>
+    <div class="detail-page"><section class="photo-well" aria-label="Product gallery"></section><div class="detail-info"><div class="eyebrow">${p.brand} / ${p.department}</div><h1>${p.name}</h1>
       <strong>${money(p.price)}</strong><p>${p.description}</p>
       <b>${p.color}</b><div class="variants">${variants.map((v) => `<a href="#product/${v.id}" aria-label="${v.color}" ${v === p ? 'aria-current="true"' : ''}><img src="${photo(v)}" alt=""></a>`).join('')}</div>
       <div class="size-title"><b>${p.apparel ? 'Size' : 'US men’s size'}</b><button class="link" data-detail-guide>Size guide</button></div>
@@ -180,22 +179,7 @@ function detail(id) {
       <div class="card-foot">${compareButton(p)}<button class="link" data-share="product/${p.id}">Share product</button></div>
       ${p.apparel ? '' : `<small>${terrain} · ${comfort} ride</small>`}
     </div></div>`;
-  const zoom = $('[data-zoom]');
-  zoom.onclick = () => zoom.setAttribute('aria-pressed', zoom.getAttribute('aria-pressed') !== 'true');
-  zoom.onpointermove = (e) => {
-    const r = zoom.getBoundingClientRect();
-    $('img', zoom).style.transformOrigin =
-      `${(100 * (e.clientX - r.left)) / r.width}% ${(100 * (e.clientY - r.top)) / r.height}%`;
-  };
-  $$('[data-angle]').forEach(
-    (b) =>
-      (b.onclick = () => {
-        $('img', zoom).src = photo(p, b.dataset.angle === '1');
-        zoom.setAttribute('aria-pressed', b.dataset.angle === '2');
-        $('img', zoom).style.transformOrigin = 'center';
-        $$('[data-angle]').forEach((v) => v.setAttribute('aria-pressed', v === b));
-      }),
-  );
+  mountGallery($('.photo-well'), p);
   $('[data-detail-guide]').onclick = () =>
     openPanel('guide', panelTitle('Size guide') + sizeGuide(p.apparel));
   let choice = '';

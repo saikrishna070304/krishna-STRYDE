@@ -1,8 +1,8 @@
-import * as merchandise from './merchandise.js?v=8';
-import { initDrift } from './drift.js?v=8';
-import * as discovery from './discover.js?v=8';
-import * as guest from './guest.js?v=8';
-import { studio as openStudio, shoe } from './studio.js?v=8';
+import * as merchandise from './merchandise.js?v=9';
+import { initDrift } from './drift.js?v=9';
+import * as discovery from './discover.js?v=9';
+import * as guest from './guest.js?v=9';
+import { studio as openStudio, shoe } from './studio.js?v=9';
 
 // Connect the independent modules to the existing store and account controllers.
 merch = merchandise;

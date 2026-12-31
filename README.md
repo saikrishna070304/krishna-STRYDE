@@ -10,10 +10,20 @@ STRYDE is an Indian footwear and apparel storefront. Explore 93 styles in 350 co
 
 Choose a trainer from the animated colour selector. Use the arrows or swipe, then select a size before adding it to your bag. The selected palette follows you around the store. The animation control and system reduced-motion setting let you turn movement off.
 
+## Product galleries
+
+[Inspect the GEL-Nimbus 25](https://saikrishna070304.github.io/e-commerce-store/#product/1011B547_001) from seven angles. Select a thumbnail, swipe or use the arrow keys. Select the image to zoom. Forty ASICS colourways have seven photos each. The grey and orange GEL-Lyte III OG has two profiles.
+
+![GEL-Nimbus 25 heel and angle selector](screenshots/gallery.jpg)
+
+[Turn the Block High in 3D](https://saikrishna070304.github.io/e-commerce-store/#product/sz-1-4-1/3d). Open **3D view** on any STRYDE shoe card. Drag the shoe, use arrow keys or move the sliders. Switch colourways, reset the view or select **Show image** to return to the product render. The viewer uses ten parametric shape families across 48 styles and 228 colourways. These are illustrative models. Shape, trim and colours are approximate. Devices without WebGL get a simpler rotating view.
+
+![STRYDE Block High in Ocean Blue](screenshots/block-high.jpg)
+
 ## Shopping
 
 - **Find your fit** filters by budget, size and availability, then ranks three distinct styles by activity, preferred ride and colour. Each result explains the match. The score measures preferences, and the size chart gives an approximate starting point.
-- **Compare** puts up to four variants side by side. Each product has a direct link, zoom, a detail view and an alternate photo when available.
+- **Compare** puts up to four variants side by side. Each product has a direct link, zoom and a detail view.
 - **Studio** lets you colour an Arc trainer, add initials, rotate, tilt and zoom a 3D model, save up to eight designs on this device and download a detailed SVG. Heel lettering appears on the flat view and SVG. Designs are independent of the stock catalogue.
 - **Wishlist** shares only product IDs in a URL fragment. Your bag, recent views, saved designs and theme stay in your browser.
 - **Guest access** includes one sample delivery. Place an order, open order history and advance delivery with the simulation controls. Request a return, check refund progress and view receipts under Payment history. The sample dashboard combines illustrative sales with local orders. Reset guest data from the account menu to clear local shopping activity.
@@ -55,6 +65,7 @@ The suite exercises search, wishlist links, theme persistence, SVG downloads, si
 | Catalogue | `catalog.js` and `extra.js` provide 100 running, 84 sportstyle, 85 performance and 81 apparel variants. Each of the 288 house variants has a separate image. Each SKU has independent stock across sizes. |
 | Navigation | `main.js` loads ES modules including the animated selector in `drift.js` and shared pricing, image selection, grouping and search in `merchandise.js`. `script.js` coordinates hash routes, delegated events and bag state. Hash routes work on GitHub Pages without server rewrites. |
 | Discovery | `discover.js` scores preferences, groups styles, compares products and builds product pages. Ride and cushioning labels are estimates based on catalogue descriptions. |
+| Product media | `gallery.js` controls the photo rail, swipe gestures, zoom and 3D mode. `merchandise.js` maps each colourway to a photo set or model profile. |
 | Studio | `studio.js` creates the SVG. `geometry.js` builds the shoe mesh and `viewer.js` renders it in WebGL. `model.js` provides a rotating canvas view when WebGL is unavailable. |
 | Accounts | `guest.js` keeps guest orders in local storage. `store.js` and `account.js` handle authenticated requests and order pages. |
 | Offline browsing | `sw.js` caches the public interface and visited media over HTTPS. Signed-in activity and current inventory require a connection. Account and payment responses are excluded. |
@@ -76,4 +87,4 @@ Review merchandise, prices, asset rights, tax, shipping, privacy and returns bef
 
 ## Credits
 
-ASICS shoe photographs use the numeric SKU identifiers in the filenames. Product marks belong to their respective owners. Category photography comes from the original storefront. Campaign banners, apparel and house product images include AI-generated renders. Panel, material and trim details can vary between colours. Inter and Anton licence files are included in `assets/`.
+ASICS product photography comes from the [ASICS image service](https://images.asics.com/is/image/asics/1011B547_001_SB_FL_GLB?wid=1000&hei=750&fmt=jpg). For each SKU, the two profile images use `SR_LT` and `SR_RT`. The five additional views use `SB_FL`, `SB_FR`, `SB_TP`, `SB_BK` and `SB_BT`. The source URL pattern is `https://images.asics.com/is/image/asics/{SKU}_{VIEW}_GLB?wid=1000&hei=750&fmt=jpg`. Files are served locally as WebP. The 3D models depict STRYDE designs only. Product marks belong to their respective owners. Category photography comes from the original storefront. Campaign banners, apparel and house product images include AI-generated renders. Panel, material and trim details can vary between colours. Inter and Anton licence files are included in `assets/`.

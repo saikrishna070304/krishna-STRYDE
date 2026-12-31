@@ -1,5 +1,5 @@
 // Loft cross sections along the shoe, rotate in world space and paint far faces first.
-export function renderModel(canvas, colours, degrees) {
+export function renderModel(canvas, colours, degrees, kind = 'arc') {
   const ctx = canvas.getContext('2d');
   const angle = (degrees * Math.PI) / 180;
   const faces = [];
@@ -28,6 +28,13 @@ export function renderModel(canvas, colours, degrees) {
     [260, 22, 28, 32, 0],
     [263, 1, 32, 22, 0],
   ];
+  // Match key proportions in the low-power canvas view.
+  for (const row of stations) {
+    if (kind === 'high' && row[0] < -51) row[3] += 52;
+    if (kind === 'boot' || kind === 'race') row[1] *= 0.9;
+    if (kind === 'trail' || kind === 'gym' || kind === 'court') row[1] *= 1.07;
+    if (kind === 'knit' && row[0] < -51) row[3] += 18;
+  }
   const project = ([x, y, z]) => {
     const u = x * Math.cos(angle) + z * Math.sin(angle);
     const v = z * Math.cos(angle) - x * Math.sin(angle);
@@ -43,7 +50,7 @@ export function renderModel(canvas, colours, degrees) {
     });
   }
   function slice([x, w, r, h, c]) {
-    const y = 42 - x * 0.04;
+    const y = (['drift', 'street'].includes(kind) ? 60 : kind === 'boot' ? 20 : 42) - x * 0.04;
     const edge = [
       [0, 0],
       [0.88, 0],

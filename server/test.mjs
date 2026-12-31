@@ -126,3 +126,26 @@ const {vertices, indices} = arcMesh();
 assert.ok(vertices.length && vertices.length % 7 === 0 && vertices.every(Number.isFinite));
 assert.ok(indices.length && indices.length % 3 === 0 && indices.every(i => i < vertices.length / 7));
 console.log('Product imagery, search, pricing and 3D geometry passed.');
+
+const {galleryImages, productModel} = await import(new URL('merchandise.js', assetsRoot));
+const galleries = catalog.map(galleryImages).filter(group => group.length > 1);
+assert.equal(galleries.length,41);
+assert.equal(galleries.filter(group => group.length === 7).length,40);
+assert.equal(new Set(galleries.flat().map(view => view.src)).size,282);
+for(const {src} of galleries.flat()) assert.ok(existsSync(new URL(src,assetsRoot)),src);
+const models = catalog.map(productModel).filter(Boolean);
+assert.equal(models.length,228);
+assert.equal(new Set(models.map(m=>m.name)).size,48);
+assert.equal(new Set(models.map(m=>m.kind)).size,10);
+const tested = new Set();
+for (const {kind,edition,paint} of models) {
+  assert.ok(Object.values(paint).every(value=>/^#[0-9a-f]{6}$/i.test(value)));
+  const key=kind+edition;
+  if(tested.has(key))continue;
+  tested.add(key);
+  const m=arcMesh(kind,edition);
+  const count=m.vertices.length/7;
+  assert.ok(Number.isInteger(count)&&count>0&&count<65536&&m.vertices.every(Number.isFinite),key);
+  assert.ok(m.indices.length%3===0 && m.indices.every(i=>i<count),key);
+}
+console.log('282 product photos and 228 previews across 10 model families passed.');

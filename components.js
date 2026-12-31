@@ -63,7 +63,7 @@ function card(p) {
     <span class="caption"><strong>${p.name}</strong><span>${money(p.price)}</span></span>
     <span class="muted">${p.department} · ${p.color}</span>
     </button>${swatches(p)}${heart(p)}
-    <div class="card-foot">${discover.compareButton(p)}<a href="#product/${p.id}">Details ${icon('up')}</a></div></article>`;
+    <div class="card-foot">${discover.compareButton(p)}<a href="#product/${p.id}${p.art && !p.apparel ? '/3d' : ''}">${p.apparel ? 'Details' : p.art ? '3D view' : 'Photos'} ${icon('up')}</a></div></article>`;
 }
 function listItem(p, suffix = '') {
   return `<div class="row"><button class="mini" data-product="${p.id}">
@@ -83,7 +83,19 @@ function productView(p, returnTo) {
     <div class="product-grid">
     <div class="gallery">
       <img id="product-photo" src="${photo(p)}" alt="${p.name} in ${p.color}">
-      ${p.apparel || p.art ? '' : `<div class="thumbnails">${[false, true].map((side, i) => `<button data-side="${i}" aria-label="${i ? 'Right' : 'Left'} shoe" aria-pressed="${!side}"><img src="${photo(p, side)}" alt=""></button>`).join('')}</div>`}
+      ${
+        p.apparel
+          ? ''
+          : p.art
+            ? `<a class="spin-shortcut" href="#product/${p.id}/3d">View in 3D ${icon('up')}</a>`
+            : `<div class="thumbnails film">${merch
+                .galleryImages(p)
+                .map(
+                  ({ src, label }, i) =>
+                    `<button data-side="${i}" aria-label="${label}" aria-pressed="${i === 0}"><img src="${src}" alt=""></button>`,
+                )
+                .join('')}</div>`
+      }
     </div>
     <div class="details"><span class="muted">${p.brand} / ${p.department}</span>
       <h2 id="panel-title">${p.name}</h2><strong>${money(p.price)}</strong>

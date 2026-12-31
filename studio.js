@@ -1,5 +1,5 @@
-import { heading } from './discover.js?v=8';
-import { mountViewer } from './viewer.js?v=8';
+import { heading } from './discover.js?v=9';
+import { mountViewer } from './viewer.js?v=9';
 
 const palette = {
   Vermilion: '#ff4525',

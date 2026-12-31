@@ -1,5 +1,5 @@
-import { arcMesh } from './geometry.js?v=8';
-import { renderModel } from './model.js?v=8';
+import { arcMesh } from './geometry.js?v=9';
+import { renderModel } from './model.js?v=9';
 
 const vertex = `
 attribute vec3 point, normal;
@@ -45,8 +45,7 @@ void main(){
  gl_FragColor=vec4(base*light+vec3(.115*spec+.10*rim),1.);
 }`;
 
-let mesh;
-function renderer(gl) {
+function renderer(gl, kind, edition) {
   const program = gl.createProgram();
   for (const [type, source] of [
     [gl.VERTEX_SHADER, vertex],
@@ -63,7 +62,7 @@ function renderer(gl) {
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
   gl.useProgram(program);
   gl.enable(gl.DEPTH_TEST);
-  mesh ??= arcMesh();
+  const mesh = arcMesh(kind, edition);
   for (const [target, data] of [
     [gl.ARRAY_BUFFER, mesh.vertices],
     [gl.ELEMENT_ARRAY_BUFFER, mesh.indices],
@@ -102,7 +101,7 @@ function renderer(gl) {
 }
 
 // One context per viewer. A colour edit changes four uniforms and keeps the mesh.
-export function mountViewer(stage, controls) {
+export function mountViewer(stage, controls, { kind = 'arc', edition = 0, name = 'Arc trainer' } = {}) {
   stage.innerHTML =
     '<canvas tabindex="0" width="1100" height="660" aria-label="Arc trainer. Drag or use the arrow keys to turn."></canvas>';
   let canvas = stage.firstElementChild,
@@ -112,17 +111,19 @@ export function mountViewer(stage, controls) {
   const [yaw, tilt, scale] = controls.querySelectorAll('input');
   try {
     const gl = canvas.getContext('webgl', { antialias: true, alpha: true, preserveDrawingBuffer: true });
-    if (gl) draw = renderer(gl);
+    if (gl) draw = renderer(gl, kind, edition);
   } catch {
     const fallback = canvas.cloneNode();
     canvas.replaceWith(fallback);
     canvas = fallback;
   }
+  canvas.setAttribute('aria-label', name + '. Drag or use arrow keys to turn.');
+  stage.dataset.renderer = draw ? 'webgl' : 'canvas';
   tilt.parentElement.hidden = !draw;
   scale.parentElement.hidden = !draw;
   const update = () => {
     if (draw) draw(paint, +yaw.value, +tilt.value, scale.value / 100);
-    else renderModel(canvas, paint, +yaw.value);
+    else renderModel(canvas, paint, +yaw.value, kind);
   };
   function move(dx, dy) {
     yaw.value = ((((+yaw.value + dx + 180) % 360) + 360) % 360) - 180;
@@ -131,7 +132,7 @@ export function mountViewer(stage, controls) {
   }
   controls.oninput = update;
   controls.querySelector('button').onclick = () => {
-    yaw.value = 24;
+    yaw.value = yaw.defaultValue;
     tilt.value = 17;
     scale.value = 100;
     update();

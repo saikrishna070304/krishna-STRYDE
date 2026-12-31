@@ -1478,3 +1478,258 @@ dialog,
   min-height: 300px;
   background: var(--cream);
 }
+
+/* Inspection tools sit outside the zoomable area. */
+.photo-well {
+  align-self: start;
+  width: 100%;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: clamp(510px, 46vw, 690px);
+  color: #251e1b;
+  padding: 18px;
+  gap: 8px;
+}
+.media-top,
+.spin-mode,
+.spin-shortcut {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.media-top {
+  width: 100%;
+  justify-content: space-between;
+  min-height: 42px;
+}
+.view-title {
+  font-size: 12px;
+  font-weight: 720;
+  letter-spacing: 0.065em;
+  text-transform: uppercase;
+  padding-left: 6px;
+}
+.spin-mode,
+.spin-shortcut {
+  font-size: 13px;
+  font-weight: 650;
+  padding: 0 16px;
+  min-height: 42px;
+  background: #231e1a;
+  color: white;
+  border-radius: 30px;
+  transition: transform 0.2s ease-out;
+}
+.spin-shortcut {
+  position: absolute;
+  bottom: 16px;
+}
+.spin-shortcut svg {
+  width: 15px;
+  height: 15px;
+}
+.spin-mode:hover,
+.spin-shortcut:hover {
+  transform: translateY(-2px);
+}
+.media-frame {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+.media-frame [data-zoom] {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  touch-action: pan-y pinch-zoom;
+  border-radius: 12px;
+  grid-template-rows: minmax(0, 1fr);
+}
+.media-frame [data-zoom] img {
+  max-height: 100%;
+  height: 100%;
+  width: 90%;
+}
+.media-frame [data-zoom] img[src*='/line'] {
+  height: 95%;
+  max-height: 100%;
+}
+[data-skip] {
+  position: absolute;
+  display: grid;
+  place-content: center;
+  width: 40px;
+  height: 40px;
+  background: #fffe;
+  box-shadow: 0 2px 10px #55221312;
+  font-size: 27px;
+  line-height: 1;
+  border-radius: 50%;
+  padding-bottom: 4px;
+  transition: background 0.18s;
+}
+[data-skip]:hover {
+  background: #231e1a;
+  color: white;
+}
+[data-skip='-1'] {
+  left: 0;
+}
+[data-skip='1'] {
+  right: 0;
+}
+.film {
+  display: flex;
+  justify-content: center;
+  width: min(100%, 540px);
+  gap: clamp(3px, 0.5vw, 9px);
+}
+.film button {
+  flex: 1;
+  min-width: 0;
+  max-width: 76px;
+  aspect-ratio: 1.15;
+  border-radius: 10px;
+  background: #ffffffb8;
+  color: #211b16;
+  padding: 2px;
+  border: 2px solid transparent;
+  transition:
+    transform 0.2s,
+    border-color 0.2s;
+}
+.film img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+.film button[aria-pressed='true'] {
+  border-color: #30231d;
+  background: #fff;
+  transform: translateY(-3px);
+}
+.thumbnails.film {
+  width: 94%;
+  gap: 3px;
+}
+.thumbnails.film button {
+  max-width: 56px;
+  min-height: 38px;
+}
+.view-hint,
+.spin-tools > span {
+  font-size: 12px;
+  font-weight: 520;
+  padding: 8px 0;
+}
+.spin-stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+.spin-stage canvas {
+  width: 100%;
+  height: auto;
+  max-height: 100%;
+  object-fit: contain;
+  touch-action: none;
+  cursor: grab;
+  filter: drop-shadow(0 18px 11px #35160620);
+}
+.spin-stage canvas:active {
+  cursor: grabbing;
+}
+.spin-tools {
+  width: 100%;
+  text-align: center;
+}
+.spin-adjust {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 4px 2px 10px;
+}
+.spin-adjust label {
+  display: grid;
+  text-align: left;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 650;
+  flex: 1;
+}
+.spin-adjust input {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  height: 30px;
+  accent-color: #33231a;
+  padding: 0;
+}
+.spin-adjust .link {
+  font-size: 12px;
+  color: inherit;
+  min-height: 40px;
+}
+@media (max-width: 720px) {
+  .photo-well {
+    height: clamp(310px, 91vw, 475px);
+    min-height: 0;
+    max-height: none;
+    gap: 3px;
+    padding: 10px;
+    border-radius: 16px;
+  }
+  .photo-well:has(.spin-stage:not([hidden])) {
+    height: clamp(350px, 100vw, 475px);
+  }
+  .view-title {
+    font-size: 10px;
+    letter-spacing: 0.03em;
+    padding-left: 3px;
+  }
+  .spin-mode,
+  .spin-shortcut {
+    font-size: 12px;
+    padding: 0 12px;
+    gap: 5px;
+    min-height: 38px;
+  }
+  .spin-shortcut {
+    bottom: 6px;
+  }
+  .gallery:has(.spin-shortcut) #product-photo {
+    height: 73%;
+    top: 40%;
+  }
+  .gallery:has(.film) #product-photo {
+    height: 72%;
+    top: 39%;
+  }
+  .spin-adjust {
+    flex-wrap: wrap;
+    gap: 7px;
+    padding: 0 4px;
+  }
+  .spin-tools > span {
+    font-size: 11px;
+  }
+  .film button {
+    min-height: 40px;
+    padding: 0;
+    border-radius: 7px;
+  }
+  [data-skip] {
+    width: 34px;
+    height: 34px;
+    font-size: 23px;
+  }
+  .media-frame [data-zoom] img {
+    width: 84%;
+  }
+}

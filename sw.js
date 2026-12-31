@@ -1,6 +1,6 @@
 // Cache only the public shell and media. Never retain API responses or auth URLs.
 const prefix = 'stryde-store-';
-const version = prefix + 'v4';
+const version = prefix + 'v5';
 const names = [
   'index.html',
   'styles.css',
@@ -20,6 +20,7 @@ const names = [
   'studio.js',
   'geometry.js',
   'viewer.js',
+  'gallery.js',
   'merchandise.js',
   'model.js',
   'manifest.webmanifest',
