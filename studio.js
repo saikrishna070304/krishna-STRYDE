@@ -1,5 +1,5 @@
-import { heading } from './discover.js?v=9';
-import { mountViewer } from './viewer.js?v=9';
+import { heading } from './discover.js?v=10';
+import { mountViewer } from './lazy.js?v=10';
 
 const palette = {
   Vermilion: '#ff4525',
@@ -73,7 +73,7 @@ export function shoe(d = base, id = 'shoe') {
 function paint() {
   const stage = $('#drawing');
   if (model) {
-    if (!stage.querySelector('canvas')) repaint = mountViewer(stage, $('#rotation'));
+    if (!stage.querySelector('canvas,.loading-model')) repaint = mountViewer(stage, $('#rotation'));
     repaint(values(design));
   } else {
     repaint = null;
@@ -114,6 +114,18 @@ function save() {
   collection();
 }
 export function studio() {
+  const encoded = location.hash.split('/')[1];
+  if (encoded) {
+    const fields = encoded.split('-');
+    if (
+      fields.length === 5 &&
+      fields.slice(0, 4).every((k) => Object.hasOwn(palette, k)) &&
+      /^[A-Z0-9]{0,3}$/.test(fields[4])
+    ) {
+      design = Object.fromEntries(Object.keys(base).map((k, i) => [k, fields[i]]));
+      model = false;
+    }
+  }
   document.title = 'Studio | STRYDE';
   $('#experience').innerHTML =
     heading('Custom series / 01', 'STRYDE Studio') +
@@ -128,7 +140,7 @@ export function studio() {
     <div id="shades"></div><label>Heel initials <input id="signature" maxlength="3" placeholder="ABC" value="${design.initials}" autocomplete="off"></label>
     <small>Up to three letters or numbers. Drag the 3D view to inspect the colours. Heel lettering appears in the flat design and SVG.</small>
     <button id="save-design" class="pill dark">Save design ${icon('plus')}</button>
-    <div class="card-foot"><button id="download" class="link">Download SVG</button><button id="factory" class="link">Reset colours</button></div>
+    <div class="card-foot"><button class="link" id="share-design">Share design</button><button id="download" class="link">Download SVG</button><button id="factory" class="link">Reset colours</button></div>
   </div></div><h2 class="saved-title">My designs</h2><div id="saved"></div>`;
   paint();
   paletteView();
@@ -159,6 +171,20 @@ export function studio() {
     $('#signature').value = '';
     paint();
     paletteView();
+  };
+  $('#share-design').onclick = async () => {
+    const url = new URL(location.pathname, location.origin);
+    url.hash =
+      'studio/' +
+      Object.keys(base)
+        .map((k) => design[k])
+        .join('-');
+    try {
+      await navigator.clipboard.writeText(url.href);
+      notice('Design link copied');
+    } catch {
+      prompt('Copy design link', url.href);
+    }
   };
   $('#save-design').onclick = () => {
     if (saved.some((d) => JSON.stringify(d) === JSON.stringify(design))) return notice('Already saved.');

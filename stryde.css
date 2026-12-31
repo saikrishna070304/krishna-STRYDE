@@ -1733,3 +1733,94 @@ dialog,
     width: 84%;
   }
 }
+.extras {
+  margin: 20px 0;
+  font-size: 14px;
+}
+.extras details,
+.saved-line {
+  border-top: 1px solid currentColor;
+  padding: 13px 0;
+}
+.extras summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.pin-check,
+.promo,
+.recent-terms {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 15px 0;
+}
+.pin-check input,
+.promo input {
+  display: block;
+  max-width: 165px;
+  background: transparent;
+  color: inherit;
+  border: 1px solid currentColor;
+  padding: 10px;
+  border-radius: 10px;
+  margin-top: 6px;
+}
+.pin-check output,
+.recent-terms .predictions {
+  width: 100%;
+}
+.recent-terms button {
+  overflow-wrap: anywhere;
+}
+.later-link {
+  display: block;
+  font-size: 12px;
+  margin-top: 6px;
+}
+.saved-later {
+  padding: 12px;
+}
+.loading-model {
+  padding: 24px;
+  color: #271e14;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.still) .loading-model {
+    animation: pulseLoad 1s alternate infinite;
+  }
+  @keyframes pulseLoad {
+    to {
+      opacity: 0.4;
+    }
+  }
+}
+
+.diff-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 20px;
+}
+#experience:has(#diff-only:checked) .same-value {
+  display: none;
+}
+.compare-table .different-value th {
+  border-left: 3px solid var(--pop);
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.19s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.still) .cover:has(img:not(.ready)) {
+    background-size: 200% 100%;
+    animation: shimmer 1.6s ease-in-out alternate infinite;
+  }
+  @keyframes shimmer {
+    to {
+      background-position: 100% 50%;
+    }
+  }
+}

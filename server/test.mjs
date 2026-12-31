@@ -149,3 +149,6 @@ for (const {kind,edition,paint} of models) {
   assert.ok(m.indices.length%3===0 && m.indices.every(i=>i<count),key);
 }
 console.log('282 product photos and 228 previews across 10 model families passed.');
+assert.ok(searchCatalogue(catalog,'nimbsu',[]).matches.some(p=>p.name==='GEL-Nimbus 25'));
+assert.ok(searchCatalogue(catalog,'kayno',[]).matches.some(p=>p.name==='GEL-Kayano 14'));
+assert.ok(catalog.filter(p=>!p.art&&!p.apparel).every(p=>[true,false].every(side=>existsSync(new URL(photo(p,side).replace('assets/','assets/cards/'),assetsRoot)))));

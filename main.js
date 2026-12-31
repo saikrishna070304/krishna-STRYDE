@@ -1,8 +1,8 @@
-import * as merchandise from './merchandise.js?v=9';
-import { initDrift } from './drift.js?v=9';
-import * as discovery from './discover.js?v=9';
-import * as guest from './guest.js?v=9';
-import { studio as openStudio, shoe } from './studio.js?v=9';
+import * as merchandise from './merchandise.js?v=10';
+import { initDrift } from './drift.js?v=10';
+import * as discovery from './discover.js?v=10';
+import * as guest from './guest.js?v=10';
+import { studio as openStudio, shoe } from './studio.js?v=10';
 
 // Connect the independent modules to the existing store and account controllers.
 merch = merchandise;
@@ -13,7 +13,15 @@ guestMode = guest;
 studio = openStudio;
 setTheme(document.documentElement.dataset.theme === 'dark');
 window.addEventListener('hashchange', () => {
-  route();
+  const render = () => route();
+  if (
+    document.startViewTransition &&
+    motion() &&
+    !panel.open &&
+    !location.hash.startsWith('#from-store')
+  )
+    document.startViewTransition(render);
+  else render();
   if (!panel.open && !['#main', '#contact', '#trending', '#categories'].includes(location.hash))
     $('#main').focus({ preventScroll: true });
 });

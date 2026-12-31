@@ -1,4 +1,4 @@
-import { mountGallery } from './gallery.js?v=9';
+import { mountGallery } from './gallery.js?v=10';
 // Every match can be explained from the catalogue. These are editorial
 // attributes, not measured performance claims or a medical fit assessment.
 const comfortTypes = ['Soft', 'Balanced', 'Responsive'];
@@ -152,9 +152,9 @@ function comparison() {
   root.innerHTML =
     heading('Side by side', 'Compare', 'Select up to four products using Compare on any card.') +
     (items.length
-      ? `<div class="table-scroll" tabindex="0" aria-label="Product comparison"><table class="compare-table"><thead><tr><td><a href="#shop" class="link">Add items</a></td>
+      ? `<label class="diff-choice"><input type="checkbox" id="diff-only"> Show differences only</label><div class="table-scroll" tabindex="0" aria-label="Product comparison"><table class="compare-table"><thead><tr><td><a href="#shop" class="link">Add items</a></td>
       ${items.map((p) => `<th scope="col"><button data-compare="${p.id}" aria-label="Remove ${p.name}" class="icon" aria-pressed="true">${icon('close')}</button><a href="#product/${p.id}"><img src="${photo(p)}" alt="">${p.name}</a></th>`).join('')}</tr></thead>
-      <tbody>${rows.map(([name, fn]) => `<tr><th scope="row">${name}</th>${items.map((p) => `<td>${fn(p)}</td>`).join('')}</tr>`).join('')}
+      <tbody>${rows.map(([name, fn]) => `<tr class="${items.length > 1 && new Set(items.map(fn)).size === 1 ? 'same-value' : 'different-value'}"><th scope="row">${name}</th>${items.map((p) => `<td>${fn(p)}</td>`).join('')}</tr>`).join('')}
       <tr><th scope="row">Shop</th>${items.map((p) => `<td><button class="link" data-product="${p.id}">Quick view</button></td>`).join('')}</tr></tbody></table></div><p class="method">Ride and cushioning labels are estimates based on the product descriptions.</p>`
       : empty('Select a pair to start comparing.', 'plus'));
 }
@@ -177,7 +177,7 @@ function detail(id) {
       <div class="size-error" role="alert"></div>
       <div class="buy"><button class="pill dark" data-detail-add ${p.stock === 0 ? 'disabled' : ''}>${p.stock === 0 ? 'Sold out' : 'Add to Bag'} ${icon('bag')}</button>${heart(p)}</div>
       <div class="card-foot">${compareButton(p)}<button class="link" data-share="product/${p.id}">Share product</button></div>
-      ${p.apparel ? '' : `<small>${terrain} · ${comfort} ride</small>`}
+      ${shopping.extras(p)}${p.apparel ? '' : `<small>${terrain} · ${comfort} ride</small>`}
     </div></div>`;
   mountGallery($('.photo-well'), p);
   $('[data-detail-guide]').onclick = () =>

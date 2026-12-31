@@ -48,6 +48,26 @@ export function searchCatalogue(products, query, featured) {
         return terms.every((word) => text.includes(word));
       })
     : featured;
+  if (!matches.length && terms.some((t) => t.length >= 4 && t.length <= 40)) {
+    const near = (a, b) => {
+      if (a.length < 4 || a.length > 40 || Math.abs(a.length - b.length) > 1) return false;
+      if (a.length < b.length) [a, b] = [b, a];
+      let i = 0;
+      while (i < a.length && a[i] === b[i]) i++;
+      if (a.length !== b.length) return a.slice(i + 1) === b.slice(i);
+      return (
+        a.slice(i + 1) === b.slice(i + 1) ||
+        (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2))
+      );
+    };
+    for (const p of products) {
+      const words = [p.name, p.color, p.department, p.brand]
+        .join(' ')
+        .toLowerCase()
+        .split(/[^a-z0-9]+/);
+      if (terms.every((t) => words.some((w) => w.includes(t) || near(t, w)))) matches.push(p);
+    }
+  }
   return { terms, matches };
 }
 export function totals(items, lookup) {

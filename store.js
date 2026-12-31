@@ -69,6 +69,7 @@ async function loadProducts() {
   );
   catalogue = merch.groupStyles(products);
   available = true;
+  shopping.check();
   window.refreshDrift?.();
 }
 async function refreshUser() {
@@ -303,6 +304,7 @@ function saveDraft() {
   if ($('#recipient')) draft = { name: $('#recipient').value, address: $('#destination').value };
 }
 function startCheckout() {
+  shopping.clearOffer();
   if (!me) return login('checkout');
   if (me.guest) {
     express = false;
@@ -373,7 +375,7 @@ function orderCard(o, admin = false) {
  <small>${dateLabel(o.created)} · ${paymentLabel(o.payment)} · ${o.delivery ? 'Express' : 'Standard'}</small>
  ${admin ? `<p>${esc(o.customer)} · ${esc(o.email)}</p><p>${esc(o.address)}</p>` : ''}
  ${o.items.map((i) => `<div class="purchase"><span>${i.qty} × ${esc(i.name)}<small>${esc(i.color)} · Size ${esc(i.size)}</small></span>${money(i.price * i.qty, o.currency)}</div>`).join('')}
- ${o.delivery ? `<div class="purchase">Delivery <span>${money(o.delivery, o.currency)}</span></div>` : ''}
+ ${o.discount ? `<div class="purchase">STRYDE10 <span>−${money(o.discount)}</span></div>` : ''}${o.delivery ? `<div class="purchase">Delivery <span>${money(o.delivery, o.currency)}</span></div>` : ''}
  ${stage < 0 ? `<b>${esc(o.status)}</b>` : `<ol class="timeline">${stages.map((s, i) => `<li class="${stage >= i ? 'passed' : ''}" ${i === stage ? 'aria-current="step"' : ''}>${s}</li>`).join('')}</ol>`}
  ${o.tracking ? `<p>Tracking · ${esc(o.tracking)}</p>` : ''}
  ${
@@ -481,7 +483,7 @@ document.addEventListener('change', (e) => {
 });
 document.addEventListener('submit', async (e) => {
   e.preventDefault();
-  if (e.target.id === 'quiz') return;
+  if (e.target.matches('#quiz, .pin-check')) return;
   if (e.target.matches('.return-form')) return handleReturn(e);
   const form = e.target,
     button = $('button', form);

@@ -1,5 +1,5 @@
-import { arcMesh } from './geometry.js?v=9';
-import { renderModel } from './model.js?v=9';
+import { arcMesh } from './geometry.js?v=10';
+import { renderModel } from './model.js?v=10';
 
 const vertex = `
 attribute vec3 point, normal;

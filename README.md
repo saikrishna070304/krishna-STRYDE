@@ -22,6 +22,13 @@ Choose a trainer from the animated colour selector. Use the arrows or swipe, the
 
 ## Shopping
 
+- **Search** tolerates small spelling errors and keeps the last five selected searches on your device. Use Clear to remove them.
+- **Save for later** keeps a size and quantity outside the bag. Moving it back checks available stock again.
+- **Guest checkout** accepts `STRYDE10` for 10% off merchandise. Delivery is separate. The receipt and simulated full refund use the discounted total. Signed-in checkout does not accept this guest offer.
+- **Product pages** include labelled sample reviews and illustrative PIN-based delivery dates. Stock alerts stay on this device and appear when the catalogue refreshes.
+- **Share design** copies a Studio link with colours and optional initials. Anyone with the link can see those initials. Colour edits update the 3D view. The model code runs on demand.
+- **Show differences only** hides identical comparison rows. Payment history supports printing and saving receipts through the browser’s PDF option.
+
 - **Find your fit** filters by budget, size and availability, then ranks three distinct styles by activity, preferred ride and colour. Each result explains the match. The score measures preferences, and the size chart gives an approximate starting point.
 - **Compare** puts up to four variants side by side. Each product has a direct link, zoom and a detail view.
 - **Studio** lets you colour an Arc trainer, add initials, rotate, tilt and zoom a 3D model, save up to eight designs on this device and download a detailed SVG. Heel lettering appears on the flat view and SVG. Designs are independent of the stock catalogue.
@@ -53,6 +60,8 @@ To run the browser suite, keep the local server running and open another termina
 python -m pip install playwright
 python -m playwright install chromium
 python tests/storefront.py
+npm install --prefix /tmp/quality axe-core@4
+AXE_PATH=/tmp/quality/node_modules/axe-core/axe.min.js python tests/quality.py
 ```
 
 The suite exercises search, wishlist links, theme persistence, SVG downloads, sizing, comparisons, bag recovery, guest checkout, returns and dashboard controls at three viewport widths. It checks that guest actions send no API writes.

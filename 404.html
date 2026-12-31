@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Page not found | STRYDE</title>
+  <style>
+    body {
+      margin: 0;
+      display: grid;
+      place-items: center;
+      min-height: 100svh;
+      color: #28190f;
+      background: linear-gradient(140deg, #ffe9d6, #eb855a);
+      font: 1rem system-ui;
+      text-align: center;
+    }
+    strong {
+      font: bold italic 28px system-ui;
+    }
+    h1 {
+      font-size: clamp(6rem, 25vw, 16rem);
+      letter-spacing: -0.08em;
+      margin: 0.05em 0;
+    }
+    a {
+      display: inline-block;
+      padding: 1em 2em;
+      background: #28190f;
+      color: white;
+      border-radius: 2em;
+      text-decoration: none;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      main {
+        animation: arrive 0.65s ease-out;
+      }
+      @keyframes arrive {
+        from {
+          transform: translateY(24px);
+          opacity: 0;
+        }
+      }
+    }
+  </style>
+  <main>
+    <strong>STRYDE</strong>
+    <h1>404</h1>
+    <p>This page couldn’t be found.</p>
+    <a href="./" id="home">Back to the store →</a>
+  </main>
+  <script>
+    if (location.hostname.endsWith('.github.io'))
+      document.querySelector('#home').href = '/' + location.pathname.split('/')[1] + '/';
+  </script>
+</html>

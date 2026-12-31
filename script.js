@@ -226,9 +226,10 @@ function searchResults() {
   const host = $('.results', panel);
   const predictions = [...new Set(matches.map((p) => p.name))].slice(0, 3);
   host.innerHTML =
-    (query.trim() && predictions.length
-      ? `<div class="predictions">${predictions.map((name) => `<button data-predict="${name}">${name}</button>`).join('')}</div>`
-      : '') +
+    (!query.trim() ? shopping.historyView() : '') +
+      (query.trim() && predictions.length
+        ? `<div class="predictions">${predictions.map((name) => `<button data-predict="${name}">${name}</button>`).join('')}</div>`
+        : '') +
       matches
         .slice(0, 40)
         .map((p) => listItem(p))
@@ -381,6 +382,7 @@ document.addEventListener('click', (event) => {
   if (data.action) actions[data.action]?.();
   if (data.predict) {
     query = data.predict;
+    shopping.remember(query);
     const field = $('input[type=search]', panel);
     field.value = query;
     field.focus();
@@ -397,6 +399,7 @@ document.addEventListener('click', (event) => {
     return;
   }
   if (data.product) {
+    if (mode === 'search') shopping.remember(query);
     rememberProduct(data.product);
     showProduct(data.product);
   }
@@ -507,3 +510,24 @@ panel.addEventListener('keydown', (event) => {
     panel.close();
   }
 });
+
+document.addEventListener(
+  'load',
+  (event) => {
+    if (event.target.matches?.('.cover img')) event.target.classList.add('ready');
+  },
+  true,
+);
+document.addEventListener(
+  'error',
+  (event) => {
+    const image = event.target;
+    if (!image.matches?.('img') || image.dataset.failed) return;
+    image.dataset.failed = 'true';
+    image.classList.add('ready');
+    image.removeAttribute('srcset');
+    image.src = 'assets/stride.svg';
+    image.alt = 'Image unavailable';
+  },
+  true,
+);

@@ -74,7 +74,7 @@ function record(o, view) {
      ? `<details><summary>View receipt</summary>
  <p>${esc(o.customer)} · ${esc(o.email)}</p>
  ${o.items.map((i) => `<div class="purchase">${i.qty} × ${esc(i.name)} · ${esc(i.color)} · ${esc(i.size)}<b>${money(i.price * i.qty, o.currency)}</b></div>`).join('')}
- <div class="purchase">Delivery <b>${money(o.delivery, o.currency)}</b></div>
+ ${o.discount ? `<div class="purchase">STRYDE10 <b>−${money(o.discount)}</b></div>` : ''}<div class="purchase">Delivery <b>${money(o.delivery, o.currency)}</b></div>
  <div class="purchase">Total <b>${amount}</b></div>
  ${o.payment === 'Demo' ? '<small>Simulated receipt. No money was collected.</small>' : ''}
  <button class="link" data-print>Print or save receipt</button></details>

@@ -75,6 +75,9 @@ export function purchase() {
   )
     return panelMessage('Check the quantities in your bag and try again.');
   const receipt = order(bag, express ? 14900 : 0);
+  receipt.discount = shopping.discount();
+  receipt.total -= receipt.discount;
+  shopping.clearOffer();
   session.orders.unshift(receipt);
   save();
   finishOrder(receipt.id);
@@ -168,6 +171,7 @@ document.addEventListener('click', (e) => {
         )
       )
         return;
+      shopping.reset();
       try {
         for (const k of [
           key,

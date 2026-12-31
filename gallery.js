@@ -1,5 +1,5 @@
-import { galleryImages, productModel } from './merchandise.js?v=9';
-import { mountViewer } from './viewer.js?v=9';
+import { galleryImages, productModel } from './merchandise.js?v=10';
+import { mountViewer } from './lazy.js?v=10';
 
 const cube =
   '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 2.5 7v10L12 22l9.5-5V7Z M2.5 7 12 12l9.5-5M12 12v10"/></svg>';
@@ -115,7 +115,7 @@ export function mountGallery(well, p) {
       mountViewer(stage, find('.spin-adjust'), model)(model.paint);
     }
     title.textContent = enabled
-      ? stage.dataset.renderer === 'webgl'
+      ? stage.dataset.renderer !== 'canvas'
         ? '3D preview'
         : 'Turntable'
       : 'Product render';

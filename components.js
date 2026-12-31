@@ -53,12 +53,17 @@ function categoryTiles() {
 function heart(p) {
   return `<button data-favorite="${p.id}" class="icon favorite" aria-pressed="${favorites.includes(p.id)}" aria-label="Save ${p.name} in ${p.color} to wishlist">${icon('heart')}</button>`;
 }
+function responsiveCard(p, side = false) {
+  if (p.apparel || p.art) return '';
+  const url = photo(p, side);
+  return `srcset="${url.replace('assets/', 'assets/cards/')} 440w, ${url} 1000w" sizes="(max-width:720px) 45vw, 23vw"`;
+}
 function card(p) {
   return `<article class="card"><button class="card-link" data-product="${p.id}">
     <span class="cover ${p.apparel ? 'clothing' : ''}">
     ${p.stock === 0 ? '<span class="tag">Sold out</span>' : p.badge ? `<span class="tag">${p.badge}</span>` : ''}
-    <img loading="lazy" src="${photo(p)}" fetchpriority="low" alt="${p.color}">
-    ${p.art || p.apparel ? '' : `<img class="alternate" loading="lazy" src="${photo(p, true)}" alt="">`}
+    <img loading="lazy" src="${photo(p)}" ${responsiveCard(p)} fetchpriority="low" alt="${p.color}">
+    ${p.art || p.apparel ? '' : `<img class="alternate" loading="lazy" src="${photo(p, true)}" ${responsiveCard(p, true)} alt="">`}
     <span class="quick">Quick view ${icon('plus')}</span></span>
     <span class="caption"><strong>${p.name}</strong><span>${money(p.price)}</span></span>
     <span class="muted">${p.department} · ${p.color}</span>
@@ -137,7 +142,7 @@ function bagRow(line, index, checkout) {
         ? ''
         : `<div class="counter">
       <button data-change="-1" data-line="${index}" aria-label="Decrease quantity of ${p.name}" ${line.qty === 1 ? 'disabled' : ''}>${icon('minus')}</button>
-      ${line.qty}<button data-change="1" data-line="${index}" aria-label="Increase quantity of ${p.name}">${icon('plus')}</button></div>`
+      ${line.qty}<button data-change="1" data-line="${index}" aria-label="Increase quantity of ${p.name}">${icon('plus')}</button></div><button class="link later-link" data-later="${index}">Save for later</button>`
     }</div>
     <div class="line-price">${money(line.qty * p.price)}
     ${checkout ? '' : `<button class="icon" data-change="remove" data-line="${index}" aria-label="Remove ${p.name}">${icon('bin')}</button>`}</div>
@@ -145,10 +150,18 @@ function bagRow(line, index, checkout) {
 }
 function bagView(checkout = false) {
   const count = bagCount();
-  const total = subtotal();
+  const total = subtotal(),
+    offer = checkout ? shopping.discount() : 0;
   const delivery = checkout && express ? 14900 : 0;
   const title = panelTitle(checkout ? 'Checkout' : `Shopping Bag (${count})`, checkout);
-  if (!count) return title + undoButton() + empty('Your bag is empty.', 'bag');
+  if (!count)
+    return (
+      title +
+      undoButton() +
+      (shopping.savedView()
+        ? '<div class="rows">' + shopping.savedView() + '</div>'
+        : empty('Your bag is empty.', 'bag'))
+    );
   return (
     title +
     `<div class="rows">
@@ -156,15 +169,15 @@ function bagView(checkout = false) {
     ${bag.map((line, i) => bagRow(line, i, checkout)).join('')}
     ${
       checkout
-        ? `<fieldset><legend>Delivery</legend>
+        ? `${shopping.promo()}<fieldset><legend>Delivery</legend>
       <label><input type="radio" name="delivery" value="standard" ${express ? '' : 'checked'}> Standard <b>Free</b></label>
       <label><input type="radio" name="delivery" value="express" ${express ? 'checked' : ''}> Express <b>₹149</b></label>
     </fieldset>`
-        : complements()
+        : shopping.savedView() + complements()
     }</div>
     <div class="summary">
       ${checkout ? `<div>Subtotal <span>${money(total)}</span></div><div>Delivery <span>${money(delivery)}</span></div>` : ''}
-      <div class="total" aria-live="polite">${checkout ? 'Total' : 'Subtotal'}<span>${money(total + delivery)}</span></div>
+      ${offer ? `<div>STRYDE10 <span>−${money(offer)}</span></div>` : ''}<div class="total" aria-live="polite">${checkout ? 'Total' : 'Subtotal'}<span>${money(total + delivery - offer)}</span></div>
       <button class="pill dark" data-action="${checkout ? 'confirm' : 'checkout'}">${checkout ? (paymentMode === 'demo' ? 'Place order' : 'Continue to Stripe') : 'Checkout'} ${icon('arrow')}</button>
       ${checkout ? '' : '<button class="link" data-action="close">Continue shopping</button>'}
     </div>`
