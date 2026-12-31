@@ -31,7 +31,7 @@ if(import.meta.main){
  http.createServer(async (req,res)=>{
    const url=new URL(req.url,origin);
    if(req.headers.host!==new URL(origin).host || url.origin!==origin){res.writeHead(403).end();return}
-   if(url.pathname.startsWith('/assets/') && /^\/assets\/[\w.-]+$/.test(url.pathname) && fs.existsSync('..'+url.pathname)){
+   if(url.pathname.startsWith('/assets/') && /^\/assets\/(?:cards\/)?[\w.-]+$/.test(url.pathname) && fs.existsSync('..'+url.pathname)){
     res.setHeader('Content-Type',url.pathname.endsWith('.woff2')?'font/woff2':url.pathname.endsWith('.png')?'image/png':url.pathname.endsWith('.svg')?'image/svg+xml':url.pathname.endsWith('.ttf')?'font/ttf':'image/webp');
     return fs.createReadStream('..'+url.pathname).pipe(res);
    }
